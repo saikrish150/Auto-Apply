@@ -40,15 +40,47 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Paths
 const PROFILE_PATH = path.join(__dirname, 'config', 'profile.json');
 const SETTINGS_PATH = path.join(__dirname, 'config', 'settings.json');
+const KB_PATH = path.join(__dirname, 'config', 'CANDIDATE_KNOWLEDGE_BASE.md');
+const CREDENTIALS_PATH = path.join(__dirname, 'config', 'credentials.json');
+const ENV_PATH = path.join(__dirname, '.env');
 
-// Ensure settings.json exists from template if missing
-if (!fs.existsSync(SETTINGS_PATH)) {
-  const examplePath = path.join(__dirname, 'config', 'settings.example.json');
-  if (fs.existsSync(examplePath)) {
+// Load local .env file without external dependencies (env vars take precedence)
+if (fs.existsSync(ENV_PATH)) {
+  try {
+    const envLines = fs.readFileSync(ENV_PATH, 'utf-8').split(/\r?\n/);
+    for (const line of envLines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx > 0) {
+        const key = trimmed.slice(0, eqIdx).trim();
+        let val = trimmed.slice(eqIdx + 1).trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        if (key && process.env[key] === undefined) {
+          process.env[key] = val;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('[Server] Could not parse .env file:', e.message);
+  }
+}
+
+// Ensure user config files exist from *.example.* templates if missing
+const exampleBootstraps = [
+  { target: SETTINGS_PATH, example: path.join(__dirname, 'config', 'settings.example.json'), label: 'settings.json' },
+  { target: PROFILE_PATH, example: path.join(__dirname, 'config', 'profile.example.json'), label: 'profile.json' },
+  { target: KB_PATH, example: path.join(__dirname, 'config', 'CANDIDATE_KNOWLEDGE_BASE.example.md'), label: 'CANDIDATE_KNOWLEDGE_BASE.md' },
+  { target: CREDENTIALS_PATH, example: path.join(__dirname, 'config', 'credentials.example.json'), label: 'credentials.json' }
+];
+for (const item of exampleBootstraps) {
+  if (!fs.existsSync(item.target) && fs.existsSync(item.example)) {
     try {
-      fs.copyFileSync(examplePath, SETTINGS_PATH);
+      fs.copyFileSync(item.example, item.target);
     } catch (e) {
-      console.warn('[Server] Could not create settings.json from example template:', e.message);
+      console.warn(`[Server] Could not create ${item.label} from example template:`, e.message);
     }
   }
 }
@@ -875,8 +907,7 @@ app.get('/api/recruiter-emails/scan-posts/status', (req, res) => {
   });
 });
 
-// 14. External ATS Credentials Management
-const CREDENTIALS_PATH = path.join(__dirname, 'config', 'credentials.json');
+// 14. External ATS Credentials Management (CREDENTIALS_PATH declared at top)
 
 function readCredentials() {
   try {

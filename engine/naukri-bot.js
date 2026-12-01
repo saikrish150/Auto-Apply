@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const CareerSiteBot = require('./career-site-bot');
+const ProfileManager = require('./profile-manager');
 
 class NaukriBot {
   constructor(chromeManager, aiAgent, settings, logger, dataStore = null) {
@@ -16,16 +17,7 @@ class NaukriBot {
   }
 
   resolveResumePath() {
-    const candidates = [
-      path.join(__dirname, '..', 'config', 'resume.pdf'),
-      path.join(__dirname, '..', 'config', 'Sai_Krishna_Resume.pdf'),
-      this.ai?.profile?.personal?.resumePath,
-      'D:\\Downloads\\Sai_Krishna_G_Resume.pdf'
-    ];
-    for (const c of candidates) {
-      if (c && fs.existsSync(c)) return c;
-    }
-    return null;
+    return ProfileManager.resolveResumePath(this.ai?.profile);
   }
 
   stop() {

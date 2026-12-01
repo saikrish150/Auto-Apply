@@ -8,6 +8,7 @@ const NaukriBot = require('../engine/naukri-bot');
 const DataStore = require('../engine/data-store');
 const ManualQueueService = require('../engine/manual-queue');
 const AIAgent = require('../engine/ai-agent');
+const ProfileManager = require('../engine/profile-manager');
 const { ApplicationStates } = require('../engine/state-machine');
 
 test('LinkedIn Easy Apply & Naukri External Link Prevention Verification', async (t) => {
@@ -16,9 +17,44 @@ test('LinkedIn Easy Apply & Naukri External Link Prevention Verification', async
     fs.rmSync(testDataDir, { recursive: true, force: true });
   }
   fs.mkdirSync(testDataDir, { recursive: true });
+  const tempResumePath = path.join(testDataDir, 'sample_resume.pdf');
+  fs.writeFileSync(tempResumePath, '%PDF-1.4\n%Sample Test Resume\n');
 
-  const profile = require('../config/profile.json');
-  const settings = require('../config/settings.json');
+  const profile = ProfileManager.normalizeProfile({
+    personal: {
+      fullName: 'Alex Rivera',
+      email: 'alex.rivera@example.com',
+      city: 'Hyderabad',
+      state: 'Telangana',
+      country: 'India',
+      resumePath: tempResumePath
+    },
+    career: {
+      primaryRole: 'Full Stack Developer (Angular, Java, Spring Boot)',
+      totalYearsExperience: 3,
+      officialNoticePeriodDays: 30,
+      noticePeriodDays: 30,
+      currentSalaryLPA: 6.0,
+      expectedSalaryLPA: 10.0,
+      willingToRelocate: true,
+      employmentBondCommitment: true,
+      hasPfAccount: false
+    },
+    education: {
+      degree: 'B.Tech in Computer Science and Engineering',
+      institution: 'Sample Institute of Technology',
+      graduationYear: 2023
+    },
+    skills: [
+      { name: 'Java', years: 3, proficiency: 'Expert' },
+      { name: 'Spring Boot', years: 3, proficiency: 'Expert' },
+      { name: 'Angular', years: 3, proficiency: 'Expert' },
+      { name: 'TypeScript', years: 3, proficiency: 'Expert' },
+      { name: 'Microservices', years: 3, proficiency: 'Expert' },
+      { name: 'REST APIs', years: 3, proficiency: 'Expert' }
+    ]
+  });
+  const settings = require('../config/settings.example.json');
   const ai = new AIAgent(profile, settings);
   const manualQueue = new ManualQueueService({ dataDir: testDataDir });
   manualQueue.linkedinOnlyManualQueue = true;

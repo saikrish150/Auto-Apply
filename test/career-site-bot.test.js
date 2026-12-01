@@ -1,4 +1,4 @@
-const { test, describe } = require('node:test');
+const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 const fs = require('fs');
@@ -6,6 +6,20 @@ const CareerSiteBot = require('../engine/career-site-bot');
 const ProfileManager = require('../engine/profile-manager');
 
 describe('CareerSiteBot - Autonomous Career Portal Form Automation', () => {
+  const tempDir = path.join(__dirname, '..', 'scratch', 'test_career_site_bot');
+  const tempResumePath = path.join(tempDir, 'sample_resume.pdf');
+
+  before(() => {
+    fs.mkdirSync(tempDir, { recursive: true });
+    fs.writeFileSync(tempResumePath, '%PDF-1.4\n%Sample Test Resume\n');
+  });
+
+  after(() => {
+    if (fs.existsSync(tempDir)) {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   const mockSettings = {
     automation: {
       reviewBeforeSubmit: false,
@@ -17,29 +31,30 @@ describe('CareerSiteBot - Autonomous Career Portal Form Automation', () => {
   const mockAi = {
     profile: ProfileManager.normalizeProfile({
       personal: {
-        fullName: 'Sai Krishna G',
-        email: 'gsaikrishna150@gmail.com',
-        phone: '+91 8688373517',
-        phoneDigits: '8688373517',
-        city: 'Hyderabad',
-        state: 'Telangana',
+        fullName: 'Alex Rivera',
+        email: 'alex.rivera@example.com',
+        phone: '+91 9000000001',
+        phoneDigits: '9000000001',
+        city: 'Bengaluru',
+        state: 'Karnataka',
         country: 'India',
-        address: 'Anjaiah nagar, Gachibowli, Hyderabad, Telangana - 500032',
-        postalCode: '500032',
-        linkedInUrl: 'https://www.linkedin.com/in/saikrishnag150',
-        portfolioUrl: 'https://gsaikrishna-portfolio.netlify.app/'
+        address: '123 Tech Park, Indiranagar, Bengaluru, Karnataka - 560001',
+        postalCode: '560001',
+        linkedInUrl: 'https://www.linkedin.com/in/alex-rivera-demo',
+        portfolioUrl: 'https://alexrivera.example.com/',
+        resumePath: tempResumePath
       },
       career: {
-        currentCompany: 'Tech Mahindra',
+        currentCompany: 'Example Systems',
         currentDesignation: 'Full Stack Developer',
         totalYearsExperience: 3,
         officialNoticePeriodDays: 30,
-        currentSalaryLPA: 4.1,
+        currentSalaryLPA: 6.0,
         expectedSalaryLPA: 10.0
       },
       education: {
-        degree: 'B.Tech in Electronics and Communication Engineering',
-        institution: 'SRM Institute of Science and Technology',
+        degree: 'B.Tech in Computer Science',
+        institution: 'Sample Institute of Technology',
         graduationYear: 2023,
         cgpa: '8.9 / 10'
       }
@@ -47,7 +62,7 @@ describe('CareerSiteBot - Autonomous Career Portal Form Automation', () => {
     answerScreeningQuestionAI: async (q) => ({ answer: 'Yes', source: 'Mock AI' })
   };
 
-  test('Resolves candidate resume PDF path correctly from config or system', () => {
+  test('Resolves candidate resume PDF path correctly from config or profile', () => {
     const bot = new CareerSiteBot(null, mockAi, mockSettings, () => {});
     const resolvedPath = bot.resolveResumePath();
     assert.ok(resolvedPath, 'Resume path must be resolved');
@@ -89,10 +104,10 @@ describe('CareerSiteBot - Autonomous Career Portal Form Automation', () => {
 
   test('Verifies canonical profile baseline payload has all required candidate fields', () => {
     const canonical = ProfileManager.normalizeProfile(mockAi.profile);
-    assert.strictEqual(canonical.personal.fullName, 'Sai Krishna G');
-    assert.strictEqual(canonical.personal.email, 'gsaikrishna150@gmail.com');
-    assert.strictEqual(canonical.personal.phoneDigits, '8688373517');
-    assert.strictEqual(canonical.career.currentCompany, 'Tech Mahindra');
+    assert.strictEqual(canonical.personal.fullName, 'Alex Rivera');
+    assert.strictEqual(canonical.personal.email, 'alex.rivera@example.com');
+    assert.strictEqual(canonical.personal.phoneDigits, '9000000001');
+    assert.strictEqual(canonical.career.currentCompany, 'Example Systems');
     assert.strictEqual(canonical.career.officialNoticePeriodDays, 30);
     assert.strictEqual(canonical.career.totalYearsExperience, 3);
     assert.strictEqual(canonical.education.graduationYear, 2023);
@@ -100,22 +115,31 @@ describe('CareerSiteBot - Autonomous Career Portal Form Automation', () => {
 
   test('Resolves ATS portal credentials accurately from configuration', () => {
     const bot = new CareerSiteBot(null, mockAi, mockSettings, () => {});
-    
+    bot.loadCredentials = () => ({
+      globalEmail: 'alex.rivera@example.com',
+      globalPassword: 'TestPassword123!',
+      portals: {
+        workday: { label: 'Workday', useGlobal: true },
+        greenhouse: { label: 'Greenhouse', useGlobal: true },
+        lever: { label: 'Lever', useGlobal: true }
+      }
+    });
+
     // Test Workday URL mapping
-    const workdayCreds = bot.getCredentialsForUrl('https://ge.myworkdayjobs.com/en-US/GE_Careers/job/Engineer_123');
+    const workdayCreds = bot.getCredentialsForUrl('https://acme.myworkdayjobs.com/en-US/Careers/job/Engineer_123');
     assert.ok(workdayCreds, 'Workday credentials object should be returned');
-    assert.strictEqual(workdayCreds.email, 'gsaikrishna150@gmail.com');
+    assert.strictEqual(workdayCreds.email, 'alex.rivera@example.com');
     assert.ok(workdayCreds.portalName.includes('Workday'));
 
     // Test Greenhouse URL mapping
     const ghCreds = bot.getCredentialsForUrl('https://boards.greenhouse.io/stripe/jobs/45678');
     assert.ok(ghCreds, 'Greenhouse credentials object should be returned');
-    assert.strictEqual(ghCreds.email, 'gsaikrishna150@gmail.com');
+    assert.strictEqual(ghCreds.email, 'alex.rivera@example.com');
 
     // Test Lever URL mapping
     const leverCreds = bot.getCredentialsForUrl('https://jobs.lever.co/netflix/98765');
     assert.ok(leverCreds, 'Lever credentials object should be returned');
-    assert.strictEqual(leverCreds.email, 'gsaikrishna150@gmail.com');
+    assert.strictEqual(leverCreds.email, 'alex.rivera@example.com');
   });
 
   test('Speed optimization: randomDelay scales down delays when speedMode is active', async () => {

@@ -15,7 +15,7 @@ class BotOrchestrator extends EventEmitter {
 
     this.chromeManager = new ChromeManager(settings);
     this.aiAgent = new AIAgent(profile, settings);
-    this.dataStore = new DataStore();
+    this.dataStore = new DataStore({ candidateProfile: profile });
 
     this.state = 'idle'; // idle | running | paused | stopped
     this.currentJob = null;
@@ -70,6 +70,9 @@ class BotOrchestrator extends EventEmitter {
   updateConfig(profile, settings) {
     if (profile) {
       this.profile = profile;
+      if (this.dataStore?.recruiterEmails?.setCandidateProfile) {
+        this.dataStore.recruiterEmails.setCandidateProfile(profile);
+      }
     }
     if (settings) {
       this.settings = settings;

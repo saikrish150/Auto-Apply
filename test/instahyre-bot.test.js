@@ -53,13 +53,13 @@ test('InstahyreBot - Curated Tech Platform 1-Click Apply Automation', async (t) 
       evaluate: async () => ({
         hasProfileDOM: true,
         hasLoginBtn: false,
-        userName: 'Sai Krishna G'
+        userName: 'Alex Rivera'
       })
     };
 
     const authSession = await bot.checkCandidateSession(authPage);
     assert.equal(authSession.isLoggedIn, true);
-    assert.equal(authSession.candidateName, 'Sai Krishna G');
+    assert.equal(authSession.candidateName, 'Alex Rivera');
   });
 
   await t.test('4. Correctly parses opportunity card DOM metadata', async () => {

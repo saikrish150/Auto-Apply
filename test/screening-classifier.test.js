@@ -6,19 +6,37 @@ const ProfileManager = require('../engine/profile-manager');
 test('ScreeningClassifier - Typed Question Classification & Answer Engine', async (t) => {
   const profile = ProfileManager.normalizeProfile({
     personal: {
-      fullName: 'Sai Krishna G',
-      email: 'gsaikrishna150@gmail.com',
-      streetAddress: 'Flat 402, High-Tech Residency, Madhapur, Hyderabad',
-      city: 'Hyderabad',
+      fullName: 'Alex Rivera',
+      email: 'alex.rivera@example.com',
+      streetAddress: '402 Tech Residency, Indiranagar, Bengaluru',
+      permanentAddress: '12 Oak Lane, Sample Town',
+      city: 'Bengaluru',
+      state: 'Karnataka',
       country: 'India',
-      phone: '+91 8688373517'
+      phone: '+91 9000000001',
+      dateOfBirth: '15/06/1999',
+      fatherName: 'Morgan Rivera',
+      gender: 'Male',
+      hasPassport: true,
+      githubUrl: 'https://github.com/alex-rivera-demo'
     },
     career: {
       totalYearsExperience: 2.7,
+      currentCompany: 'Example Systems',
+      currentClient: 'Acme Cloud',
       currentSalaryLPA: 3.8,
       expectedSalaryLPA: 10.0,
       officialNoticePeriodDays: 90,
-      negotiableNoticePeriodDays: 45
+      negotiableNoticePeriodDays: 45,
+      clientHandling: true
+    },
+    education: {
+      degree: 'B.Tech in Computer Science',
+      institution: 'Sample Institute of Technology',
+      graduationYear: 2021,
+      backlogs: 0,
+      ssc: { school: 'Sample High School', board: 'CBSE', year: 2015, percentage: '77%' },
+      intermediate: { college: 'Sample Junior College', board: 'CBSE', stream: 'MPC', year: 2017, percentage: '94%' }
     },
     skills: [
       { name: 'Angular', years: 2.7 },
@@ -31,15 +49,15 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     // Crucial bug test: "What is your email address?" must NOT return street address!
     const emailResult = ScreeningClassifier.classifyAndAnswer('What is your email address?', profile);
     assert.equal(emailResult.intent, ScreeningClassifier.INTENTS.EMAIL);
-    assert.equal(emailResult.answer, 'gsaikrishna150@gmail.com');
-    assert.ok(!emailResult.answer.includes('High-Tech Residency'));
+    assert.equal(emailResult.answer, 'alex.rivera@example.com');
+    assert.ok(!emailResult.answer.includes('Tech Residency'));
 
     const addressResult = ScreeningClassifier.classifyAndAnswer('What is your current residential address?', profile);
     assert.ok(
       addressResult.intent === ScreeningClassifier.INTENTS.RESIDENTIAL_ADDRESS ||
       addressResult.intent === ScreeningClassifier.INTENTS.STREET_ADDRESS
     );
-    assert.ok(addressResult.answer.includes('High-Tech Residency'));
+    assert.ok(addressResult.answer.includes('Tech Residency'));
   });
 
   await t.test('Strictly separates Current CTC from Expected CTC', () => {
@@ -114,7 +132,7 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
   await t.test('Answers Personal Identity & Background questions accurately', () => {
     const dobResult = ScreeningClassifier.classifyAndAnswer('What is your Date of Birth (DOB)?', profile);
     assert.equal(dobResult.intent, ScreeningClassifier.INTENTS.DATE_OF_BIRTH);
-    assert.equal(dobResult.answer, '28/01/2002');
+    assert.equal(dobResult.answer, '15/06/1999');
 
     const genderResult = ScreeningClassifier.classifyAndAnswer('Please select your gender', profile);
     assert.equal(genderResult.intent, ScreeningClassifier.INTENTS.GENDER);
@@ -122,7 +140,7 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
 
     const fatherResult = ScreeningClassifier.classifyAndAnswer("What is your father's name?", profile);
     assert.equal(fatherResult.intent, ScreeningClassifier.INTENTS.FATHER_NAME);
-    assert.equal(fatherResult.answer, 'Gaddula Ushanna');
+    assert.equal(fatherResult.answer, 'Morgan Rivera');
 
     const passportResult = ScreeningClassifier.classifyAndAnswer('Do you hold a valid passport?', profile);
     assert.equal(passportResult.intent, ScreeningClassifier.INTENTS.PASSPORT);
@@ -130,7 +148,7 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
 
     const permAddrResult = ScreeningClassifier.classifyAndAnswer('What is your permanent address / native place?', profile);
     assert.equal(permAddrResult.intent, ScreeningClassifier.INTENTS.PERMANENT_ADDRESS);
-    assert.ok(permAddrResult.answer.includes('kothakota') || permAddrResult.answer.includes('6-31'));
+    assert.ok(permAddrResult.answer.includes('Sample Town') || permAddrResult.answer.includes('Oak Lane'));
   });
 
   await t.test('Answers Academic details: 10th, 12th marks and backlogs accurately', () => {
@@ -177,14 +195,12 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     const agent = new AIAgent(profile, {});
     const kb = agent.loadCandidateKnowledgeBase();
     assert.ok(kb.length > 500);
-    assert.ok(kb.includes('Sai Krishna G'));
-    assert.ok(kb.includes('28/01/2002'));
-    assert.ok(kb.includes('Montessori High School'));
-    assert.ok(kb.includes('Narayana Junior College'));
-    assert.ok(kb.includes('Tech Mahindra'));
-    assert.ok(kb.includes('GE Aerospace'));
-    assert.ok(kb.includes('Gaddula Ushanna'));
-    assert.ok(kb.toLowerCase().includes('committed any crime'));
+    assert.ok(kb.includes('CANDIDATE KNOWLEDGE BASE'));
+    assert.ok(kb.includes('Personal & Identity'));
+    assert.ok(kb.includes('Education'));
+    assert.ok(kb.includes('Work History'));
+    assert.ok(kb.includes('Compensation & Notice'));
+    assert.ok(kb.includes('Declarations'));
   });
 
   await t.test('Candidate Knowledge Base v2: answers new logistics, notice, and work preferences accurately', () => {
@@ -346,15 +362,18 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
   await t.test('Accurately handles work authorization with country mentions, client handling, and state location', () => {
     const testProfile = ProfileManager.normalizeProfile({
       personal: {
-        city: 'Hyderabad',
-        state: 'Telangana',
+        city: 'Bengaluru',
+        state: 'Karnataka',
         country: 'India',
-        location: 'Hyderabad, Telangana, India'
+        location: 'Bengaluru, Karnataka, India'
       },
       skills: [
         { name: 'Angular', years: 3, proficiency: 'expert' }
       ],
       career: {
+        currentCompany: 'Example Systems',
+        currentClient: 'Acme Cloud',
+        clientHandling: true,
         workAuthorization: 'Yes',
         willingToRelocate: true
       }
@@ -371,7 +390,7 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     assert.equal(authRes2.intent, ScreeningClassifier.INTENTS.WORK_AUTHORIZATION);
     assert.equal(authRes2.answer, 'Yes');
 
-    // 2. Client handling experience (Tech Mahindra / GE Aerospace)
+    // 2. Client handling experience
     const clientQ = 'Do you have any prior experience handling clients?';
     const clientRes = ScreeningClassifier.classifyAndAnswer(clientQ, testProfile, ['Yes', 'No'], 'radio');
     assert.equal(clientRes.intent, ScreeningClassifier.INTENTS.CLIENT_HANDLING);
@@ -380,7 +399,7 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     const clientQText = 'Do you have any prior experience handling clients?';
     const clientResText = ScreeningClassifier.classifyAndAnswer(clientQText, testProfile, [], 'text');
     assert.equal(clientResText.intent, ScreeningClassifier.INTENTS.CLIENT_HANDLING);
-    assert.match(clientResText.answer, /GE Aerospace/i);
+    assert.match(clientResText.answer, /Acme Cloud/i);
 
     // 3. Specific state location (Tamil Nadu / Chennai)
     const tnQ = 'Which part of Tamil Nadu are you currently located in?';
@@ -391,7 +410,7 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     const tnQText = 'Which part of Tamil Nadu are you currently located in?';
     const tnResText = ScreeningClassifier.classifyAndAnswer(tnQText, testProfile, [], 'text');
     assert.equal(tnResText.intent, ScreeningClassifier.INTENTS.SPECIFIC_STATE_LOCATION);
-    assert.match(tnResText.answer, /Hyderabad/i);
+    assert.match(tnResText.answer, /Bengaluru/i);
 
     // 4. Binary experience option matching (e.g. 3 years exp mapped to Yes/No options)
     const expQ = 'How much hands-on experience do you have with Angular, TypeScript and RxJS?';
@@ -403,30 +422,55 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     assert.equal(noExpRes.answer, 'No');
   });
 
-  await t.test('Accurately answers AI tools, agents, Claude, Copilot, ChatGPT, Gemini, Antigravity & Vibe Coding', () => {
-    const profile = require('../config/profile.json');
+  await t.test('Accurately answers AI tools, agents, Claude, Copilot, ChatGPT, Gemini, Antigravity & Vibe Coding and date LWD formatting', () => {
+    const aiProfile = ProfileManager.normalizeProfile({
+      personal: {
+        githubUrl: 'https://github.com/alex-rivera-demo'
+      },
+      career: {
+        lastWorkingDay: '14/12/2026',
+        aiExperience: {
+          years: 3,
+          proficiency: 'Expert',
+          tools: ['ChatGPT', 'Claude', 'Google Gemini', 'GitHub Copilot']
+        }
+      },
+      skills: [
+        { name: 'AI Agents', years: 3 },
+        { name: 'Vibe Coding', years: 3 }
+      ]
+    });
 
     // 1. Vibe coding & white coding years
-    const vibeRes = ScreeningClassifier.classifyAndAnswer('How many years of experience do you have in vibe coding?', profile, [], 'number');
+    const vibeRes = ScreeningClassifier.classifyAndAnswer('How many years of experience do you have in vibe coding?', aiProfile, [], 'number');
     assert.equal(vibeRes.answer, '3');
 
-    const whiteRes = ScreeningClassifier.classifyAndAnswer('How many years of experience do you have in white coding?', profile, [], 'number');
+    const whiteRes = ScreeningClassifier.classifyAndAnswer('How many years of experience do you have in white coding?', aiProfile, [], 'number');
     assert.equal(whiteRes.answer, '3');
 
     // 2. AI tools, Copilot, ChatGPT binary Yes/No
-    const copilotRes = ScreeningClassifier.classifyAndAnswer('Do you have experience using AI agents, GitHub Copilot, or ChatGPT?', profile, ['Yes', 'No'], 'radio');
+    const copilotRes = ScreeningClassifier.classifyAndAnswer('Do you have experience using AI agents, GitHub Copilot, or ChatGPT?', aiProfile, ['Yes', 'No'], 'radio');
     assert.equal(copilotRes.answer, 'Yes');
 
     // 3. Claude experience in years
-    const claudeRes = ScreeningClassifier.classifyAndAnswer('How many years of experience do you have with Claude?', profile, [], 'number');
+    const claudeRes = ScreeningClassifier.classifyAndAnswer('How many years of experience do you have with Claude?', aiProfile, [], 'number');
     assert.equal(claudeRes.answer, '3');
 
     // 4. Gemini & Antigravity multi-choice
-    const antigravityRes = ScreeningClassifier.classifyAndAnswer('Have you worked with Google Antigravity or Gemini in day-to-day work?', profile, ['Yes', 'No'], 'select');
+    const antigravityRes = ScreeningClassifier.classifyAndAnswer('Have you worked with Google Antigravity or Gemini in day-to-day work?', aiProfile, ['Yes', 'No'], 'select');
     assert.equal(antigravityRes.answer, 'Yes');
 
     // 5. GitHub URL isolation
-    const ghRes = ScreeningClassifier.classifyAndAnswer('Please provide your GitHub profile link:', profile, [], 'text');
+    const ghRes = ScreeningClassifier.classifyAndAnswer('Please provide your GitHub profile link:', aiProfile, [], 'text');
     assert.match(ghRes.answer, /github\.com/i);
+
+    // 6. Last Working Day format (DD/MM/YYYY for text & YYYY-MM-DD for date inputs)
+    const lwdTextRes = ScreeningClassifier.classifyAndAnswer('What is your last working day (LWD)?', aiProfile, [], 'text');
+    assert.equal(lwdTextRes.intent, ScreeningClassifier.INTENTS.LAST_WORKING_DAY);
+    assert.equal(lwdTextRes.answer, '14/12/2026');
+
+    const lwdDateRes = ScreeningClassifier.classifyAndAnswer('What is your last working day?', aiProfile, [], 'date');
+    assert.equal(lwdDateRes.intent, ScreeningClassifier.INTENTS.LAST_WORKING_DAY);
+    assert.equal(lwdDateRes.answer, '2026-12-14');
   });
 });

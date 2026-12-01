@@ -2,6 +2,8 @@ const path = require('path');
 const fs = require('fs');
 const CareerSiteBot = require('./career-site-bot');
 const LinkedInPostsScanner = require('./linkedin-posts-scanner');
+const ProfileManager = require('./profile-manager');
+const ScreeningClassifier = require('./screening-classifier');
 
 class LinkedInBot {
   constructor(chromeManager, aiAgent, settings, logger, dataStore = null) {
@@ -18,16 +20,7 @@ class LinkedInBot {
   }
 
   resolveResumePath() {
-    const candidates = [
-      path.join(__dirname, '..', 'config', 'resume.pdf'),
-      path.join(__dirname, '..', 'config', 'Sai_Krishna_Resume.pdf'),
-      this.ai?.profile?.personal?.resumePath,
-      'D:\\Downloads\\Sai_Krishna_G_Resume.pdf'
-    ];
-    for (const c of candidates) {
-      if (c && fs.existsSync(c)) return c;
-    }
-    return null;
+    return ProfileManager.resolveResumePath(this.ai?.profile);
   }
 
   // Ensure candidate resume is selected or uploaded in Easy Apply modal
@@ -245,7 +238,7 @@ class LinkedInBot {
               const url = window.location.href;
               const isAuthwall = url.includes('authwall') || url.includes('/login') || url.includes('checkpoint');
               const hasSignInBtn = !!document.querySelector('a.nav__button-secondary, .nav__button-tertiary, .sign-in-modal__outlet-btn');
-              const hasLoggedInNav = !!document.querySelector('.global-nav__me, .profile-nav-item, #global-nav, .global-nav__user, button[aria-label*="Me"], img[alt*="Sai Krishna"], .nav-item--me');
+              const hasLoggedInNav = !!document.querySelector('.global-nav__me, .profile-nav-item, #global-nav, .global-nav__user, button[aria-label*="Me"], .nav-item--me');
               return {
                 isLoggedInDOM: hasLoggedInNav && !hasSignInBtn,
                 isAuthwall
@@ -1534,11 +1527,16 @@ class LinkedInBot {
         if (!selInfo || !selInfo.qText) continue;
         const isCountryCode = /country.*code|dialing.*code|phone.*code/i.test(selInfo.qText);
         const answerObj = await this.ai.answerScreeningQuestionAI(selInfo.qText, selInfo.options, 'select', qaContext);
-        const optionValue = await selectEl.evaluate((s, ans, isCc) => {
+        const candCity = String(this.ai?.profile?.personal?.city || '').trim();
+        const candCountry = String(this.ai?.profile?.personal?.country || '').trim();
+        const candCountryCode = String(this.ai?.profile?.personal?.phoneCountryCode || '').trim();
+        const optionValue = await selectEl.evaluate((s, ans, isCc, country, ccLabel) => {
           const opts = Array.from(s.options);
           if (isCc) {
-            const inOpt = opts.find(o => o.text.includes('+91') || o.text.toLowerCase().includes('india'));
-            if (inOpt) return inOpt.value;
+            const dialMatch = (ccLabel || '').match(/\+\d+/);
+            const dial = dialMatch ? dialMatch[0] : '';
+            const ccOpt = opts.find(o => (dial && o.text.includes(dial)) || (country && o.text.toLowerCase().includes(country.toLowerCase())));
+            if (ccOpt) return ccOpt.value;
           }
           const ansStr = String(ans || '').trim();
           if (!ansStr) {
@@ -1571,7 +1569,7 @@ class LinkedInBot {
             if (eng) return eng.value;
           }
           return null;
-        }, answerObj.answer, isCountryCode);
+        }, answerObj.answer, isCountryCode, candCountry, candCountryCode);
 
         if (optionValue) {
           await selectEl.select(optionValue);
@@ -1874,30 +1872,34 @@ class LinkedInBot {
         handledComboboxIds.add(info.id);
 
         const qText = info.qText;
+        const candCity = String(this.ai?.profile?.personal?.city || '').trim();
+        const candCountry = String(this.ai?.profile?.personal?.country || '').trim();
+        const candDial = (String(this.ai?.profile?.personal?.phoneCountryCode || '').match(/\+\d+/) || [''])[0];
         const isCityQuestion = /city|location/i.test(qText);
         const isCountryQuestion = /country.*code|dialing.*code|phone.*code/i.test(qText);
         const shouldFill = !info.val ||
                            info.isInvalid ||
                            /select|choose|search|--/i.test(info.val) ||
-                           (isCityQuestion && !info.val.toLowerCase().includes('hyderabad')) ||
-                           (isCountryQuestion && !info.val.toLowerCase().includes('india') && !info.val.includes('+91'));
+                           (isCityQuestion && candCity && !info.val.toLowerCase().includes(candCity.toLowerCase())) ||
+                           (isCountryQuestion && candCountry && !info.val.toLowerCase().includes(candCountry.toLowerCase()) && (!candDial || !info.val.includes(candDial)));
 
         if (shouldFill) {
           const answerObj = await this.ai.answerScreeningQuestionAI(qText, [], 'text', qaContext);
           let fullAnswer = String(answerObj.answer || '').trim();
-          if (!fullAnswer && isCityQuestion) fullAnswer = 'Hyderabad';
-          if (!fullAnswer && isCountryQuestion) fullAnswer = 'India';
+          if (!fullAnswer && isCityQuestion) fullAnswer = candCity;
+          if (!fullAnswer && isCountryQuestion) fullAnswer = candCountry;
 
           // For city/country typeaheads, the search prefix gets the most targeted suggestions
           let searchTerm = fullAnswer;
           if (isCityQuestion && fullAnswer.includes(',')) {
             searchTerm = fullAnswer.split(',')[0].trim();
           } else if (isCountryQuestion) {
-            searchTerm = fullAnswer.includes('(') ? fullAnswer.split('(')[0].trim() : 'India';
+            searchTerm = fullAnswer.includes('(') ? fullAnswer.split('(')[0].trim() : (candCountry || fullAnswer);
           }
           if (!searchTerm) {
-            searchTerm = isCityQuestion ? 'Hyderabad' : (isCountryQuestion ? 'India' : 'Hyderabad');
+            searchTerm = isCityQuestion ? candCity : (isCountryQuestion ? candCountry : candCity);
           }
+          if (!searchTerm) continue;
 
           // 1. Scroll and focus
           await cbox.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'center' })).catch(() => {});
@@ -1916,7 +1918,7 @@ class LinkedInBot {
           await this.randomDelay(800, 1300);
 
           // 3. Select matching option from dropdown list (Strategy A: Mouse events)
-          const selectedOptionText = await page.evaluate((term, full) => {
+          const selectedOptionText = await page.evaluate((term, full, cityVal, countryVal, dialVal) => {
             const optionSelectors = [
               '.artdeco-typeahead__result',
               '[role="listbox"] [role="option"]',
@@ -1944,11 +1946,11 @@ class LinkedInBot {
               return txt === tLower || txt === fLower || txt.includes(tLower) || tLower.includes(txt);
             });
 
-            if (!match && /india/i.test(tLower)) {
-              match = opts.find(o => o.innerText.toLowerCase().includes('india') || o.innerText.includes('+91'));
+            if (!match && countryVal && tLower.includes(countryVal.toLowerCase())) {
+              match = opts.find(o => o.innerText.toLowerCase().includes(countryVal.toLowerCase()) || (dialVal && o.innerText.includes(dialVal)));
             }
-            if (!match && /hyderabad/i.test(tLower)) {
-              match = opts.find(o => o.innerText.toLowerCase().includes('hyderabad'));
+            if (!match && cityVal && tLower.includes(cityVal.toLowerCase())) {
+              match = opts.find(o => o.innerText.toLowerCase().includes(cityVal.toLowerCase()));
             }
             if (!match) {
               match = opts[0];
@@ -1962,7 +1964,7 @@ class LinkedInBot {
               return (match.innerText || match.textContent || '').trim();
             }
             return null;
-          }, searchTerm, fullAnswer);
+          }, searchTerm, fullAnswer, candCity, candCountry, candDial);
 
           // Strategy B: Accessibility Keyboard commit if DOM click wasn't matched
           if (!selectedOptionText) {
@@ -2061,7 +2063,8 @@ class LinkedInBot {
             const d = String(finalVal).match(/\d+/);
             finalVal = d ? d[0] : String(this.ai?.profile?.career?.noticePeriodDays || 30);
           } else if (isLastWorkingDay) {
-            finalVal = this.ai?.profile?.career?.lastWorkingDay || '30/11/2026';
+            const rawLwd = this.ai?.profile?.career?.lastWorkingDay || '';
+            finalVal = rawLwd ? ScreeningClassifier.formatDateForInput(rawLwd, fieldInfo.type) : '';
           } else if (isStartDate) {
             if (/date|dd|mm|yyyy/i.test(fieldInfo.placeholder + ' ' + fieldInfo.helperText) || fieldInfo.type === 'date') {
               const d = new Date(Date.now() + 30 * 86400000);
@@ -2100,18 +2103,18 @@ class LinkedInBot {
             }
           } else if (/portfolio|website/i.test(qText)) {
             if (/^(yes|no|true|false)$/i.test(String(finalVal).trim())) {
-              finalVal = this.ai?.profile?.personal?.portfolioUrl || 'https://gsaikrishna-portfolio.netlify.app/';
+              finalVal = this.ai?.profile?.personal?.portfolioUrl || this.ai?.profile?.personal?.githubUrl || '';
             }
           } else if (/linkedin/i.test(qText)) {
             if (/^(yes|no|true|false)$/i.test(String(finalVal).trim())) {
-              finalVal = this.ai?.profile?.personal?.linkedInUrl || 'https://www.linkedin.com/in/saikrishnag150';
+              finalVal = this.ai?.profile?.personal?.linkedInUrl || '';
             }
           } else if (/location|city/i.test(fullQ) && !finalVal) {
-            finalVal = 'Hyderabad';
+            finalVal = this.ai?.profile?.personal?.city || '';
           } else if (/degree|qualification/i.test(fullQ) && !finalVal) {
-            finalVal = "Bachelor's Degree";
+            finalVal = this.ai?.profile?.education?.degree || "Bachelor's Degree";
           } else if (/field\s*of\s*study|major/i.test(fullQ) && !finalVal) {
-            finalVal = 'Computer Science and Engineering';
+            finalVal = this.ai?.profile?.education?.fieldOfStudy || this.ai?.profile?.education?.stream || '';
           }
 
           // Clean input clearing and typing (handles React, Ember, and native HTML)

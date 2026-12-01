@@ -22,16 +22,7 @@ class CareerSiteBot {
   }
 
   resolveResumePath() {
-    const candidates = [
-      path.join(__dirname, '..', 'config', 'resume.pdf'),
-      path.join(__dirname, '..', 'config', 'Sai_Krishna_Resume.pdf'),
-      this.ai?.profile?.personal?.resumePath,
-      'D:\\Downloads\\Sai_Krishna_G_Resume.pdf'
-    ];
-    for (const p of candidates) {
-      if (p && fs.existsSync(p)) return p;
-    }
-    return null;
+    return ProfileManager.resolveResumePath(this.ai?.profile);
   }
 
   async randomDelay(min = 600, max = 1200) {
@@ -611,43 +602,58 @@ class CareerSiteBot {
       const education = canonicalProfile.education || {};
 
       // Prepare comprehensive candidate profile payload
+      const skillsList = Array.isArray(canonicalProfile.skills) && canonicalProfile.skills.length > 0
+        ? canonicalProfile.skills.slice(0, 10).map(s => s.name).join(', ')
+        : '';
+      const totalExpNum = canonicalProfile.career?.totalYearsExperience !== undefined ? canonicalProfile.career.totalYearsExperience : 0;
+      const noticeDaysStr = String(career.officialNoticePeriodDays ?? career.noticePeriodDays ?? 30);
+      const currentSalLPA = parseFloat(career.currentSalaryLPA) || 0;
+      const expectedSalLPA = parseFloat(career.expectedSalaryLPA) || 0;
+      const degreeStr = education.degree || '';
+      const degreeShort = /master|m\.?tech|m\.?s\b|mca/i.test(degreeStr)
+        ? 'Master'
+        : (/b\.?tech|b\.?e\b|bachelor/i.test(degreeStr) ? 'B.Tech' : degreeStr);
+
       const candidateData = {
-        fullName: personal.fullName || 'Sai Krishna G',
-        firstName: personal.firstName || 'Sai Krishna',
-        lastName: personal.lastName || 'G',
-        email: personal.email || 'gsaikrishna150@gmail.com',
-        phone: personal.phone || '+91 8688373517',
-        phoneDigits: personal.phoneDigits || '8688373517',
-        phoneCountryCode: personal.phoneCountryCode || '+91',
-        city: personal.city || 'Hyderabad',
-        state: personal.state || 'Telangana',
-        country: personal.country || 'India',
-        postalCode: personal.postalCode || '500032',
-        address: personal.address || 'Anjaiah nagar, Gachibowli, Hyderabad, Telangana - 500032',
-        linkedinUrl: personal.linkedInUrl || 'https://www.linkedin.com/in/saikrishnag150',
-        githubUrl: personal.githubUrl || 'https://github.com/saikrish150',
-        portfolioUrl: personal.portfolioUrl || 'https://gsaikrishna-portfolio.netlify.app/',
-        currentCompany: career.currentCompany || 'Tech Mahindra',
-        currentTitle: career.currentDesignation || 'Full Stack Developer',
-        totalExp: String(career.totalYearsExperience || 3),
-        totalExpInt: 3,
-        noticePeriod: String(career.officialNoticePeriodDays || 30),
-        noticePeriodText: '30 days (Currently serving notice period)',
-        cctc: String(career.currentSalaryLPA || 4.1),
-        cctcAnnual: '410000',
-        ectc: String(career.expectedSalaryLPA || 10.0),
-        ectcAnnual: '1000000',
-        degree: education.degree || 'B.Tech in Electronics and Communication Engineering',
-        degreeShort: 'B.Tech',
-        college: education.institution || 'SRM Institute of Science and Technology',
-        graduationYear: String(education.graduationYear || 2023),
-        cgpa: education.cgpa || '8.9',
-        gender: personal.gender || 'Male',
-        workAuth: 'Authorized to work without restriction in India',
-        needsSponsorship: 'No',
-        willingToRelocate: 'Yes',
-        skills: 'Angular, TypeScript, Java, Spring Boot, Microservices, RESTful APIs, PostgreSQL, AWS Lambda, Docker',
-        coverLetter: `Passionate Full Stack Developer with 3 years of hands-on experience building enterprise web applications using Angular, TypeScript, Java, Spring Boot, and PostgreSQL at Tech Mahindra (GE Aerospace client). Currently serving a 30-day notice period and available for immediate transition.`
+        fullName: personal.fullName || '',
+        firstName: personal.firstName || '',
+        lastName: personal.lastName || '',
+        email: personal.email || '',
+        phone: personal.phone || '',
+        phoneDigits: personal.phoneDigits || '',
+        phoneCountryCode: personal.phoneCountryCode || '',
+        city: personal.city || '',
+        state: personal.state || '',
+        country: personal.country || '',
+        postalCode: personal.postalCode || '',
+        address: personal.address || personal.streetAddress || '',
+        linkedinUrl: personal.linkedInUrl || '',
+        githubUrl: personal.githubUrl || '',
+        portfolioUrl: personal.portfolioUrl || '',
+        currentCompany: career.currentCompany || '',
+        currentTitle: career.currentDesignation || career.primaryRole || 'Software Developer',
+        totalExp: String(totalExpNum),
+        totalExpInt: Math.round(totalExpNum),
+        noticePeriod: noticeDaysStr,
+        noticePeriodText: career.currentlyServingNotice
+          ? `${noticeDaysStr} days (Currently serving notice period)`
+          : `${noticeDaysStr} days`,
+        cctc: currentSalLPA ? String(currentSalLPA) : '',
+        cctcAnnual: currentSalLPA ? String(Math.round(currentSalLPA * 100000)) : '',
+        ectc: expectedSalLPA ? String(expectedSalLPA) : '',
+        ectcAnnual: expectedSalLPA ? String(Math.round(expectedSalLPA * 100000)) : '',
+        degree: degreeStr,
+        degreeShort,
+        college: education.institution || '',
+        graduationYear: education.graduationYear ? String(education.graduationYear) : '',
+        cgpa: education.cgpa || '',
+        gender: personal.gender || '',
+        workAuth: career.workAuthorization || 'Authorized to work without restriction',
+        needsSponsorship: career.needsVisaSponsorship ? 'Yes' : 'No',
+        willingToRelocate: career.willingToRelocate !== false ? 'Yes' : 'No',
+        skills: skillsList,
+        coverLetter: canonicalProfile.customCoverLetterIntro ||
+          `Experienced ${career.primaryRole || 'Software Developer'} with ${totalExpNum} years of hands-on experience${skillsList ? ` in ${skillsList}` : ''}${career.currentCompany ? ` at ${career.currentCompany}` : ''}.`
       };
 
       // Step 3: Universal DOM Autofill (Text inputs, Textareas, Select Dropdowns, Radios, and Checkboxes)

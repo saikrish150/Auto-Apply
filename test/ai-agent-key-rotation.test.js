@@ -17,7 +17,7 @@ test('AIAgent - Multi-Key Rotation & Per-Key Cooldown Resilience', async (t) => 
   };
 
   const mockProfile = {
-    personal: { fullName: 'Sai Krishna G', email: 'gsaikrishna150@gmail.com' },
+    personal: { fullName: 'Alex Rivera', email: 'alex.rivera@example.com' },
     career: { totalYearsExperience: 3, currentSalaryLPA: 4.1, expectedSalaryLPA: 10.0, noticePeriodDays: 30 },
     skills: [{ name: 'Java', years: 3 }, { name: 'Angular', years: 3 }]
   };

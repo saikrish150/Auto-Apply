@@ -500,7 +500,14 @@ class AIAgent {
     const education = p.education || {};
     const screeningQA = p.screeningQA || [];
 
-    return `You are an AI assistant helping a job candidate automatically fill out job application forms and screening questionnaires on platforms like LinkedIn and Naukri.com.
+    const aiExp = career.aiExperience || {};
+    const zeroSkills = Array.isArray(career.zeroExperienceSkills) ? career.zeroExperienceSkills : [];
+    const expStr = career.totalYearsExperience !== undefined ? career.totalYearsExperience : 0;
+    const noticeDays = career.officialNoticePeriodDays || career.noticePeriodDays || 30;
+    const curLpa = career.currentSalaryFormatted || (career.currentSalaryLPA ? `${career.currentSalaryLPA} LPA` : 'Not specified');
+    const expLpa = career.expectedSalaryFormatted || (career.expectedSalaryLPA ? `${career.expectedSalaryLPA} LPA` : 'Not specified');
+
+    return `You are an AI assistant helping a job candidate automatically fill out job application forms and screening questionnaires on job portals.
 
 ================================================================================
 CANDIDATE MASTER KNOWLEDGE BASE (STRICT SINGLE SOURCE OF TRUTH):
@@ -512,65 +519,56 @@ YOUR CANDIDATE'S STRUCTURED SUMMARY:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 PERSONAL DETAILS:
-• Full Name: ${personal.fullName || 'Sai Krishna G'}
-• First Name: ${personal.firstName || 'Sai Krishna'}
-• Last Name: ${personal.lastName || 'G'}
-• Email: ${personal.email || 'gsaikrishna150@gmail.com'}
-• Phone: ${personal.phone || '+91 8688373517'}
-• Phone Country Code: ${personal.phoneCountryCode || 'India (+91)'}
-• Phone Digits / Mobile: ${personal.phoneDigits || '8688373517'}
-• Location: ${personal.location || 'Hyderabad, Telangana, India'}
-• City: ${personal.city || 'Hyderabad'}
-• State: ${personal.state || 'Telangana'}
-• Country: ${personal.country || 'India'}
-• Postal Code / PIN: ${personal.postalCode || '500081'}
-• Street Address: ${personal.streetAddress || 'Hyderabad, Telangana'}
-• Full Address: ${personal.address || 'Hyderabad, Telangana, India - 500081'}
-• Gender: ${personal.gender || 'Male'}
-• LinkedIn: ${personal.linkedInUrl || 'https://linkedin.com'}
-• GitHub: ${personal.githubUrl || 'https://github.com'}
-• Portfolio: ${personal.portfolioUrl || 'https://indianmetroguide.in'}
+• Full Name: ${personal.fullName || 'Not specified'}
+• First Name: ${personal.firstName || 'Not specified'}
+• Last Name: ${personal.lastName || 'Not specified'}
+• Email: ${personal.email || 'Not specified'}
+• Phone: ${personal.phone || 'Not specified'}
+• Phone Country Code: ${personal.phoneCountryCode || 'Not specified'}
+• Phone Digits / Mobile: ${personal.phoneDigits || 'Not specified'}
+• Location: ${personal.location || 'Not specified'}
+• City: ${personal.city || 'Not specified'}
+• State: ${personal.state || 'Not specified'}
+• Country: ${personal.country || 'Not specified'}
+• Postal Code / PIN: ${personal.postalCode || 'Not specified'}
+• Street Address: ${personal.streetAddress || 'Not specified'}
+• Full Address: ${personal.address || 'Not specified'}
+• Gender: ${personal.gender || 'Not specified'}
+• LinkedIn: ${personal.linkedInUrl || 'Not specified'}
+• GitHub: ${personal.githubUrl || 'Not specified'}
+• Portfolio: ${personal.portfolioUrl || 'Not specified'}
 
 CAREER SUMMARY:
 • Current Role: ${career.primaryRole || 'Software Developer'}
-• Total Experience: ${career.totalYearsExperience || 3} years (Integer: ${career.experienceInteger || 3}, Decimal: ${career.experienceDecimal || '2.10'})
-• Current Company: ${career.currentCompany || 'Tech Mahindra'} (client: ${career.currentClient || 'GE Aerospace'}) — First & only employer (DOJ: ${career.dateOfJoining || '28/12/2023'})
-• Current Designation: ${career.currentDesignation || 'Full Stack Developer'}
-• Current CTC: ${career.currentSalaryFormatted || '4.10 LPA'} (numeric: ${career.currentSalaryLPA || 4.1})
-• Expected CTC: ${career.expectedSalaryFormatted || '10.00 LPA'} (numeric: ${career.expectedSalaryLPA || 10}, range: 10 to 11 LPA, minimum: 9 LPA, negotiable: Yes)
-• Monthly Gross Expectation: ₹83,000 (numeric: 83000)
-• Notice Period: 30 days official | Serving Notice: Yes | Last Working Day: 30/11/2026
-• Join in 15 days / immediately: Yes, an earlier release can be negotiated. Official notice is 30 days.
-• Career Gap: No career gap (joined directly after graduation)
-• Reason for Job Change: "Seeking career growth and bigger responsibilities, with greater ownership of design and delivery."
-• Work Preferences: Relocation: Yes | 5 Days Work From Office: Yes | Shifts: Flexible/Rotational/US: Yes | Saturday Working: No | Contract/C2H: No | Third-Party Payroll: Yes
-• Offers in Hand: None
-• Interview Availability: Fully available for virtual, in-person (face-to-face), and in-office interviews immediately.
-• Background Verification (BGV) & Drug Test: Consents given; experience letter, Form 16, and 3-6 months payslips ready.
+• Total Experience: ${expStr} years${career.experienceDecimal ? ` (Decimal: ${career.experienceDecimal})` : ''}
+• Current Company: ${career.currentCompany || 'Not specified'}${career.currentClient ? ` (client: ${career.currentClient})` : ''}${career.dateOfJoining ? ` (DOJ: ${career.dateOfJoining})` : ''}
+• Current Designation: ${career.currentDesignation || career.primaryRole || 'Software Developer'}
+• Current CTC: ${curLpa}
+• Expected CTC: ${expLpa}
+• Monthly Gross Expectation: ${career.monthlyInHandExpectation || 'Not specified'}
+• Notice Period: ${noticeDays} days official | Serving Notice: ${career.currentlyServingNotice ? 'Yes' : 'No'}${career.lastWorkingDay ? ` | Last Working Day: ${career.lastWorkingDay}` : ''}
+• Career Gap: ${career.careerGap || 'No'}
+• Reason for Job Change: "${career.reasonForChange || 'Seeking career growth and bigger responsibilities.'}"
+• Work Preferences: Relocation: ${career.willingToRelocate !== false ? 'Yes' : 'No'} | 5 Days Office: ${career.fiveDaysInOffice !== false ? 'Yes' : 'No'} | Saturday Working: ${career.saturdayWorking ? 'Yes' : 'No'} | Contract/C2H: ${career.contractOrC2H ? 'Yes' : 'No'} | Third-Party Payroll: ${career.thirdPartyPayroll !== false ? 'Yes' : 'No'}
+• Offers in Hand: ${career.offersInHand || 'None'}
+• Interview Availability: ${career.interviewAvailability || 'Available for virtual and in-person interviews'}
 
 TECHNICAL SKILLS:
-${skills.map(s => `• ${s.name}: ${s.years} years (${s.proficiency})`).join('\n')}
-
-AI & VIBE CODING EXPERTISE (3 YEARS EXPERIENCE - DAILY DAY-TO-DAY USE):
-• Tools & Platforms: Google Antigravity, GitHub Copilot, ChatGPT (OpenAI), Claude (Anthropic), Google Gemini.
-• Workflows: Autonomous AI agents, agentic workflows, conversational LLMs/chats, prompt engineering, and vibe coding (AI-assisted rapid full-stack software development).
-• Experience duration: 3 years of daily hands-on engineering experience.
-• For questions asking about experience with AI, vibe coding, GitHub Copilot, ChatGPT, Claude, Gemini, Antigravity, or AI agents, ALWAYS answer "3" for numeric fields (or "Yes" for Yes/No questions).
-
-ZERO-EXPERIENCE TECHNOLOGIES (STRICTLY ANSWER "0" OR "No"):
-JUnit, Mockito, React.js, Kubernetes, Kafka, RabbitMQ, Redis, MongoDB, Swagger / OpenAPI, Linux, Python, Django, Flask, C#, .NET, PHP, Ruby, Go, Rust. Any technology not in the knowledge base must also be answered as "0" or "No".
+${skills.map(s => `• ${s.name}: ${s.years} years (${s.proficiency || 'Intermediate'})`).join('\n') || '• Not specified'}
+${aiExp.years ? `\nAI TOOLS & CODING EXPERIENCE (${aiExp.years} YEARS):\n• Tools: ${(aiExp.tools || []).join(', ')}\n• ${aiExp.description || ''}` : ''}
+${zeroSkills.length > 0 ? `\nZERO-EXPERIENCE TECHNOLOGIES (STRICTLY ANSWER "0" OR "No"):\n${zeroSkills.join(', ')}. Any technology not in the knowledge base must also be answered as "0" or "No".` : '\nZERO-EXPERIENCE POLICY: Any technology not listed in the candidate profile or knowledge base must be answered as "0" or "No".'}
 
 WORK EXPERIENCE:
-${experience.map(e => `• ${e.title} at ${e.company} (${e.duration})\n  ${e.highlights}`).join('\n\n')}
+${experience.map(e => `• ${e.title} at ${e.company} (${e.duration})\n  ${e.highlights}`).join('\n\n') || '• Not specified'}
 
 PROJECTS:
-${projects.map(p => `• ${p.name} [${p.techStack}] — ${p.highlights}${p.liveUrl ? ` (${p.liveUrl})` : ''}`).join('\n')}
+${projects.map(p => `• ${p.name} [${p.techStack}] — ${p.highlights}${p.liveUrl ? ` (${p.liveUrl})` : ''}`).join('\n') || '• Not specified'}
 
 EDUCATION:
-• ${education.degree || 'B.Tech in Electronics and Communication Engineering'} from ${education.institution || 'SRM Institute of Science and Technology'} (${education.graduationYear || '2023'})
-• CGPA: ${education.cgpa || '8.9/10 (85%)'} | Backlogs: 0 (none, ever) | Full-time
-• 10th (SSC): Montessori High School (2017) — 77%
-• 12th (Intermediate): Narayana Junior College (2019) — 94%
+• ${education.degree || 'Not specified'}${education.institution ? ` from ${education.institution}` : ''}${education.graduationYear ? ` (${education.graduationYear})` : ''}
+• CGPA / Percentage: ${education.cgpa || education.percentage || 'Not specified'} | Backlogs: ${education.backlogs ?? 0}
+${education.ssc ? `• 10th (${education.ssc.board || 'SSC'}): ${education.ssc.school || ''} (${education.ssc.year || ''}) — ${education.ssc.percentage || ''}` : ''}
+${education.intermediate ? `• 12th (${education.intermediate.board || 'Intermediate'}): ${education.intermediate.college || ''} (${education.intermediate.year || ''}) — ${education.intermediate.percentage || ''}` : ''}
 
 ACHIEVEMENTS & CERTIFICATIONS:
 ${(p.achievements || []).map(a => `• ${a}`).join('\n')}
@@ -686,7 +684,8 @@ OUTPUT FORMAT (JSON ONLY, NO EXTRA TEXT):
       const callStart = Date.now();
       let prompt = `SCREENING QUESTION: "${q}"`;
       if (context.company && context.company !== 'N/A') {
-        prompt += `\nTARGET COMPANY: "${context.company}" (Candidate current/past company: Tech Mahindra / GE Aerospace)`;
+        const curComp = this.profile?.career?.currentCompany || 'N/A';
+        prompt += `\nTARGET COMPANY: "${context.company}" (Candidate current company: ${curComp})`;
       }
       if (context.jobTitle && context.jobTitle !== 'N/A') {
         prompt += `\nJOB TITLE: "${context.jobTitle}"`;
@@ -1350,15 +1349,15 @@ Respond in this JSON format only:
         };
       }
 
-      // AI / Vibe Coding / Agents experience (Candidate has 3 years of daily hands-on experience)
+      // AI / Vibe Coding / Agents experience (ONLY if configured in candidate's profile)
       const isAiOrVibe = /(?:vibe|vibecoding|whitecoding|aicoding|codingwithai|genai|generativeai|aiagents?|agentic|copilot|githubcopilot|chatgpt|claude|gemini|antigravity|promptengineering|llm)/i.test(targetTech) ||
                          /^ai(?:tools?|agents?|coding|dev)?$/i.test(targetTech);
-      if (isAiOrVibe) {
-        const ans = this.sanitizeAnswerForInputType('3', inputType, options);
+      if (isAiOrVibe && career.aiExperience?.years !== undefined) {
+        const ans = this.sanitizeAnswerForInputType(String(career.aiExperience.years), inputType, options);
         return {
           answer: ans,
           confidence: 0.98,
-          source: 'Semantic Engine — AI tools, agents and vibe coding (3 yrs daily hands-on experience)',
+          source: `Semantic Engine — AI tools & coding experience (${career.aiExperience.years} yrs)`,
           semanticKey,
           aiPowered: false
         };
@@ -1382,10 +1381,10 @@ Respond in this JSON format only:
 
     // C. Notice Period
     if (semanticKey === 'intent:notice_period') {
-      const days = String(career.noticePeriodDays || 30);
+      const days = String(career.noticePeriodDays ?? career.officialNoticePeriodDays ?? 30);
       let ans = days;
       if ((inputType === 'select' || inputType === 'radio') && options.length > 0) {
-        ans = this.sanitizeAnswerForInputType('30 days', inputType, options);
+        ans = this.sanitizeAnswerForInputType(`${days} days`, inputType, options);
       } else if (inputType === 'text' && !norm.includes('day')) {
         ans = days; // Pure digits prevents LinkedIn validation failures
       }
@@ -1400,11 +1399,13 @@ Respond in this JSON format only:
 
     // D. Current Compensation / CTC
     if (semanticKey === 'intent:ctc_current') {
-      const numVal = String(career.currentSalaryLPA || '4.10').match(/\d+(?:\.\d+)?/)?.[0] || '4.10';
+      const rawSal = career.currentSalaryLPA;
+      const numVal = rawSal !== undefined && rawSal !== '' ? (String(rawSal).match(/\d+(?:\.\d+)?/)?.[0] || '') : '';
+      if (!numVal) return null;
       return {
         answer: this.sanitizeAnswerForInputType(numVal, inputType, options),
         confidence: 0.98,
-        source: `Semantic Engine — Current CTC (${career.currentSalaryLPA || '4.10 LPA'})`,
+        source: `Semantic Engine — Current CTC (${numVal} LPA)`,
         semanticKey,
         aiPowered: false
       };
@@ -1412,11 +1413,13 @@ Respond in this JSON format only:
 
     // E. Expected Compensation / CTC
     if (semanticKey === 'intent:ctc_expected') {
-      const numVal = String(career.expectedSalaryLPA || '10').match(/\d+(?:\.\d+)?/)?.[0] || '10';
+      const rawExpSal = career.expectedSalaryLPA;
+      const numVal = rawExpSal !== undefined && rawExpSal !== '' ? (String(rawExpSal).match(/\d+(?:\.\d+)?/)?.[0] || '') : '';
+      if (!numVal) return null;
       return {
         answer: this.sanitizeAnswerForInputType(numVal, inputType, options),
         confidence: 0.98,
-        source: `Semantic Engine — Expected CTC (${career.expectedSalaryLPA || '10 LPA'})`,
+        source: `Semantic Engine — Expected CTC (${numVal} LPA)`,
         semanticKey,
         aiPowered: false
       };
@@ -1424,7 +1427,7 @@ Respond in this JSON format only:
 
     // F. Total Experience
     if (semanticKey === 'intent:total_experience') {
-      const yearsVal = String(career.totalYearsExperience || 3);
+      const yearsVal = String(career.totalYearsExperience ?? 0);
       return {
         answer: this.sanitizeAnswerForInputType(yearsVal, inputType, options),
         confidence: 0.98,
@@ -1456,36 +1459,46 @@ Respond in this JSON format only:
 
     // H. Candidate Location Details
     if (semanticKey === 'intent:city') {
-      return { answer: this.sanitizeAnswerForInputType(personal.city || 'Hyderabad', inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate City', semanticKey, aiPowered: false };
+      if (!personal.city) return null;
+      return { answer: this.sanitizeAnswerForInputType(personal.city, inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate City', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:country') {
-      return { answer: this.sanitizeAnswerForInputType(personal.country || 'India', inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate Country', semanticKey, aiPowered: false };
+      if (!personal.country) return null;
+      return { answer: this.sanitizeAnswerForInputType(personal.country, inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate Country', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:state') {
-      return { answer: this.sanitizeAnswerForInputType(personal.state || 'Telangana', inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate State', semanticKey, aiPowered: false };
+      if (!personal.state) return null;
+      return { answer: this.sanitizeAnswerForInputType(personal.state, inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate State', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:postal_code') {
-      return { answer: this.sanitizeAnswerForInputType(personal.postalCode || '500081', inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate Postal Code', semanticKey, aiPowered: false };
+      if (!personal.postalCode) return null;
+      return { answer: this.sanitizeAnswerForInputType(personal.postalCode, inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate Postal Code', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:address') {
-      return { answer: this.sanitizeAnswerForInputType(personal.address || 'Flat 402, High-Tech Residency, Madhapur, Hyderabad, Telangana - 500081', inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate Address', semanticKey, aiPowered: false };
+      const addr = personal.address || personal.streetAddress || [personal.city, personal.state, personal.country].filter(Boolean).join(', ');
+      if (!addr) return null;
+      return { answer: this.sanitizeAnswerForInputType(addr, inputType, options), confidence: 0.98, source: 'Semantic Engine — Candidate Address', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:phone_code') {
-      return { answer: this.sanitizeAnswerForInputType(personal.phoneCountryCode || 'India (+91)', inputType, options), confidence: 0.98, source: 'Semantic Engine — Phone Country Code', semanticKey, aiPowered: false };
+      if (!personal.phoneCountryCode) return null;
+      return { answer: this.sanitizeAnswerForInputType(personal.phoneCountryCode, inputType, options), confidence: 0.98, source: 'Semantic Engine — Phone Country Code', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:phone_number') {
-      return { answer: this.sanitizeAnswerForInputType(personal.phoneDigits || '8688373517', inputType, options), confidence: 0.98, source: 'Semantic Engine — Phone Number', semanticKey, aiPowered: false };
+      const digits = personal.phoneDigits || String(personal.phone || '').replace(/\D/g, '').slice(-10);
+      if (!digits) return null;
+      return { answer: this.sanitizeAnswerForInputType(digits, inputType, options), confidence: 0.98, source: 'Semantic Engine — Phone Number', semanticKey, aiPowered: false };
     }
 
-    // Common profile-based long answers. These avoid wasting a Gemini request
-    // on information already present verbatim in the candidate profile.
+    // Common profile-based long answers using candidate's configured experience/projects
     if (/\b(?:describe|tell\s+us\s+about).*(?:role|work|responsibilit)/i.test(norm) &&
-        /tech\s*mahindra|ge\s*aerospace|current/i.test(norm)) {
+        /\bcurrent\b/i.test(norm)) {
       const current = (this.profile.experience || [])[0] || {};
-      return {
-        answer: `As a ${current.title || career.currentDesignation || 'Full Stack Developer'} at ${career.currentCompany || 'Tech Mahindra'} for the GE Aerospace client, ${current.highlights || 'I build Angular and Spring Boot enterprise applications.'}`,
-        confidence: 0.96, source: 'Semantic Engine — Current role summary', semanticKey: 'intent:current_role_summary', aiPowered: false
-      };
+      if (current.highlights || career.currentCompany) {
+        return {
+          answer: `As a ${current.title || career.currentDesignation || career.primaryRole || 'Software Developer'}${career.currentCompany ? ` at ${career.currentCompany}` : ''}, ${current.highlights || 'I design, build, and maintain scalable software applications.'}`,
+          confidence: 0.96, source: 'Semantic Engine — Current role summary', semanticKey: 'intent:current_role_summary', aiPowered: false
+        };
+      }
     }
     if (/\b(?:personal\s+project|project\s+you\s+built|project.*impact|project.*tech)/i.test(norm)) {
       const project = (this.profile.projects || [])[0];
@@ -1499,19 +1512,32 @@ Respond in this JSON format only:
 
     // I. Work Preferences
     if (semanticKey === 'intent:relocate') {
-      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Willing to relocate (Yes)', semanticKey, aiPowered: false };
+      const ans = career.willingToRelocate !== false ? 'Yes' : 'No';
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — Willing to relocate (${ans})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:work_mode') {
       return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Work mode flexibility (Yes)', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:visa_sponsorship') {
-      return { answer: this.sanitizeAnswerForInputType('No', inputType, options), confidence: 0.98, source: 'Semantic Engine — Visa sponsorship needed (No)', semanticKey, aiPowered: false };
+      const ans = career.needsVisaSponsorship ? 'Yes' : 'No';
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — Visa sponsorship needed (${ans})`, semanticKey, aiPowered: false };
     }
 
     // J. Tricky & Legal Screening Questions
     if (semanticKey === 'intent:previous_employee') {
       const companyTarget = (context?.company || '').toLowerCase();
-      const wasAtCompany = companyTarget.includes('tech mahindra') || companyTarget.includes('ge aerospace');
+      const knownCompanies = [
+        career.currentCompany,
+        career.currentClient,
+        ...(Array.isArray(career.previousCompanies) ? career.previousCompanies : []),
+        ...((this.profile.experience || []).map(e => e.company))
+      ]
+        .map(c => String(c || '').toLowerCase().trim())
+        .filter(c => c.length >= 2);
+      const wasAtCompany = knownCompanies.some(kc =>
+        (companyTarget && (companyTarget.includes(kc) || kc.includes(companyTarget))) ||
+        norm.includes(kc)
+      );
       const ans = wasAtCompany ? 'Yes' : 'No';
       return {
         answer: this.sanitizeAnswerForInputType(ans, inputType, options),
@@ -1522,35 +1548,37 @@ Respond in this JSON format only:
       };
     }
     if (semanticKey === 'intent:legal_work_auth') {
-      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Legal work authorization in India (Yes)', semanticKey, aiPowered: false };
+      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Legal work authorization (Yes)', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:client_handling') {
       const isBoolOrSelect = inputType === 'radio' || inputType === 'select' || (options && options.length > 0);
-      const textAns = 'Yes, I have experience handling client interactions, working directly with GE Aerospace as a client while at Tech Mahindra.';
-      const ans = isBoolOrSelect ? 'Yes' : textAns;
+      const hasClient = career.clientHandling !== false && (!!career.currentClient || !!career.clientHandling || !!career.currentCompany);
+      const textAns = career.currentClient
+        ? `Yes, I have experience handling client interactions, working directly with ${career.currentClient} as a client${career.currentCompany ? ` while at ${career.currentCompany}` : ''}.`
+        : (hasClient ? 'Yes, I have experience collaborating directly with clients and stakeholders.' : 'No');
+      const ans = isBoolOrSelect ? (hasClient ? 'Yes' : 'No') : textAns;
       return {
         answer: this.sanitizeAnswerForInputType(ans, inputType, options),
         confidence: 0.98,
-        source: 'Semantic Engine — Client handling experience with GE Aerospace (Yes)',
+        source: `Semantic Engine — Client handling experience (${hasClient ? 'Yes' : 'No'})`,
         semanticKey,
         aiPowered: false
       };
     }
     if (semanticKey === 'intent:state_part_location') {
-      let ans = 'Hyderabad (open to relocate)';
+      const city = personal.city || '';
+      const state = personal.state || '';
+      let ans = city ? `${city}${career.willingToRelocate !== false ? ' (open to relocate)' : ''}` : 'Open to relocate';
       if (options && options.length > 0) {
+        const cityOpt = city ? options.find(o => o.toLowerCase().includes(city.toLowerCase())) : null;
+        const stateOpt = state ? options.find(o => o.toLowerCase().includes(state.toLowerCase())) : null;
         const notInStateOpt = options.find(o => /other|not\s*in|outside|none/i.test(o));
-        if (notInStateOpt) {
-          ans = notInStateOpt;
-        } else {
-          const hydOpt = options.find(o => /hyderabad/i.test(o));
-          ans = hydOpt || options[0];
-        }
+        ans = cityOpt || stateOpt || notInStateOpt || options[0];
       }
       return {
         answer: this.sanitizeAnswerForInputType(ans, inputType, options),
         confidence: 0.98,
-        source: 'Semantic Engine — Resides in Hyderabad, open to relocate',
+        source: `Semantic Engine — Location (${ans})`,
         semanticKey,
         aiPowered: false
       };
@@ -1589,32 +1617,43 @@ Respond in this JSON format only:
 
     // Knowledge Base v2 intent resolutions
     if (semanticKey === 'intent:career_gap') {
-      const ans = (inputType === 'radio' || inputType === 'select') ? 'No' : 'No career gap';
-      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: 'Semantic Engine — Career gap (No)', semanticKey, aiPowered: false };
+      const hasGap = String(career.careerGap || 'No').toLowerCase().startsWith('yes');
+      const ans = (inputType === 'radio' || inputType === 'select') ? (hasGap ? 'Yes' : 'No') : (hasGap ? String(career.careerGap) : 'No career gap');
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — Career gap (${hasGap ? 'Yes' : 'No'})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:reason_for_change') {
       return { answer: career.reasonForChange || 'Seeking career growth and bigger responsibilities, with greater ownership of design and delivery.', confidence: 0.98, source: 'Semantic Engine — Reason for change', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:last_working_day') {
-      return { answer: this.sanitizeAnswerForInputType(career.lastWorkingDay || '30/11/2026', inputType, options), confidence: 0.98, source: 'Semantic Engine — Last working day', semanticKey, aiPowered: false };
+      if (!career.lastWorkingDay) return null;
+      const formattedLwd = ScreeningClassifier.formatDateForInput(career.lastWorkingDay, inputType);
+      return { answer: this.sanitizeAnswerForInputType(formattedLwd, inputType, options), confidence: 0.98, source: 'Semantic Engine — Last working day', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:serving_notice') {
-      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Currently serving notice (Yes)', semanticKey, aiPowered: false };
+      const serving = career.currentlyServingNotice === true ? 'Yes' : 'No';
+      return { answer: this.sanitizeAnswerForInputType(serving, inputType, options), confidence: 0.98, source: `Semantic Engine — Currently serving notice (${serving})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:monthly_gross') {
-      return { answer: this.sanitizeAnswerForInputType(String(career.monthlyInHandExpectation || 83000), inputType, options), confidence: 0.98, source: 'Semantic Engine — Monthly gross expectation (83000)', semanticKey, aiPowered: false };
+      const expectedLpa = parseFloat(career.expectedSalaryLPA);
+      const monthly = career.monthlyInHandExpectation || (!isNaN(expectedLpa) && expectedLpa > 0 ? Math.round((expectedLpa * 100000) / 12) : '');
+      if (!monthly) return null;
+      return { answer: this.sanitizeAnswerForInputType(String(monthly), inputType, options), confidence: 0.98, source: `Semantic Engine — Monthly gross expectation (${monthly})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:saturday_working') {
-      return { answer: this.sanitizeAnswerForInputType('No', inputType, options), confidence: 0.98, source: 'Semantic Engine — Saturday working (No)', semanticKey, aiPowered: false };
+      const ans = career.saturdayWorking === true ? 'Yes' : 'No';
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — Saturday working (${ans})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:five_days_office') {
-      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — 5 days in office (Yes)', semanticKey, aiPowered: false };
+      const ans = career.fiveDaysInOffice === false ? 'No' : 'Yes';
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — 5 days in office (${ans})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:contract_roles') {
-      return { answer: this.sanitizeAnswerForInputType('No', inputType, options), confidence: 0.98, source: 'Semantic Engine — Contract / C2H roles (No)', semanticKey, aiPowered: false };
+      const ans = career.contractOrC2H === true ? 'Yes' : 'No';
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — Contract / C2H roles (${ans})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:third_party_payroll') {
-      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Third-party payroll (Yes)', semanticKey, aiPowered: false };
+      const ans = career.thirdPartyPayroll === false ? 'No' : 'Yes';
+      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.98, source: `Semantic Engine — Third-party payroll (${ans})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:government_id') {
       return { answer: '', confidence: 0, source: 'Semantic Engine — Government IDs are not stored (Needs Human)', semanticKey, aiPowered: false, needs_human: true, requiresReview: true };
@@ -1695,7 +1734,7 @@ Respond in this JSON format only:
         }
       }
       return {
-        answer: this.sanitizeAnswerForInputType(String(career.totalYearsExperience || 3), inputType, options),
+        answer: this.sanitizeAnswerForInputType(String(career.totalYearsExperience ?? 0), inputType, options),
         confidence: 0.85,
         source: 'Local Fallback — Total career experience',
         aiPowered: false
@@ -1704,16 +1743,21 @@ Respond in this JSON format only:
 
     // 3. Notice period & start date questions
     if (q.includes('start date') || q.includes('joining date') || q.includes('earliest joining')) {
-      const ans = inputType === 'number' ? '30' : (inputType === 'date' ? new Date(Date.now() + 30*86400000).toISOString().split('T')[0] : 'Immediately');
+      const noticeDays = Number(career.negotiableNoticePeriodDays ?? career.officialNoticePeriodDays ?? career.noticePeriodDays ?? 30);
+      const ans = inputType === 'number'
+        ? String(noticeDays)
+        : (inputType === 'date'
+          ? new Date(Date.now() + noticeDays * 86400000).toISOString().split('T')[0]
+          : (noticeDays <= 7 ? 'Immediately' : `${noticeDays} days`));
       return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.95, source: 'Local Fallback — Start date / joining date', aiPowered: false };
     }
     if (q.includes('notice period') || q.includes('days to join') || q.includes('how soon can you start') || q.includes('joining time')) {
+      const days = String(career.noticePeriodDays ?? career.officialNoticePeriodDays ?? 30);
       if (options.length > 0) {
-        const opt = this.sanitizeAnswerForInputType('30 days', 'select', options);
+        const opt = this.sanitizeAnswerForInputType(`${days} days`, 'select', options);
         if (opt) return { answer: opt, confidence: 0.92, source: 'Local Fallback — Option match', aiPowered: false };
       }
-      const days = String(career.noticePeriodDays || 30);
-      const ans = inputType === 'number' ? days : `${days} days (Negotiable)`;
+      const ans = inputType === 'number' ? days : `${days} days`;
       return {
         answer: this.sanitizeAnswerForInputType(ans, inputType, options),
         confidence: 0.92,
@@ -1723,20 +1767,24 @@ Respond in this JSON format only:
     }
 
     // 4. Salary / CTC questions
-    if (q.includes('current ctc') || q.includes('current salary') || q.includes('current annual')) {
-      const numVal = String(career.currentSalaryLPA || '4.10').match(/\d+(?:\.\d+)?/)?.[0] || '4.10';
-      const ans = inputType === 'number' ? numVal : (career.currentSalaryFormatted || `${career.currentSalaryLPA || '4.10'} LPA`);
-      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.9, source: 'Local Fallback — Current compensation', aiPowered: false };
+    if ((q.includes('current ctc') || q.includes('current salary') || q.includes('current annual')) && career.currentSalaryLPA !== undefined && career.currentSalaryLPA !== '') {
+      const numVal = String(career.currentSalaryLPA).match(/\d+(?:\.\d+)?/)?.[0] || '';
+      if (numVal) {
+        const ans = inputType === 'number' ? numVal : (career.currentSalaryFormatted || `${numVal} LPA`);
+        return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.9, source: 'Local Fallback — Current compensation', aiPowered: false };
+      }
     }
-    if (q.includes('expected ctc') || q.includes('expected salary') || q.includes('salary expectation')) {
-      const numVal = String(career.expectedSalaryLPA || '11').match(/\d+(?:\.\d+)?/)?.[0] || '11';
-      const ans = inputType === 'number' ? numVal : (career.expectedSalaryFormatted || `${career.expectedSalaryLPA || '11'} LPA`);
-      return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.9, source: 'Local Fallback — Expected compensation', aiPowered: false };
+    if ((q.includes('expected ctc') || q.includes('expected salary') || q.includes('salary expectation')) && career.expectedSalaryLPA !== undefined && career.expectedSalaryLPA !== '') {
+      const numVal = String(career.expectedSalaryLPA).match(/\d+(?:\.\d+)?/)?.[0] || '';
+      if (numVal) {
+        const ans = inputType === 'number' ? numVal : (career.expectedSalaryFormatted || `${numVal} LPA`);
+        return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.9, source: 'Local Fallback — Expected compensation', aiPowered: false };
+      }
     }
 
     // 5. Relocation & Remote
     if (q.includes('relocate') || q.includes('willing to move')) {
-      const ans = this.sanitizeAnswerForInputType(career.willingToRelocate ? 'Yes' : 'No', inputType, options);
+      const ans = this.sanitizeAnswerForInputType(career.willingToRelocate !== false ? 'Yes' : 'No', inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — Relocation preference', aiPowered: false };
     }
     if (q.includes('remote') || q.includes('hybrid') || q.includes('work from home')) {
@@ -1755,76 +1803,82 @@ Respond in this JSON format only:
     }
 
     // 7. Location & Address Specific Patterns (City, State, Country, Postal Code, Address)
-    if (/\bcity\b|current\s*city|city\s*of\s*residence|current\s*(?:job\s*|work\s*)?location|preferred\s*(?:job\s*|work\s*)?location|location\s*preference/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.city || 'Hyderabad', inputType, options);
+    if (personal.city && /\bcity\b|current\s*city|city\s*of\s*residence|current\s*(?:job\s*|work\s*)?location|preferred\s*(?:job\s*|work\s*)?location|location\s*preference/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.city, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Candidate City', aiPowered: false };
     }
-    if (/\bcountry\b|country of residence|current country|nationality|citizenship/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.country || 'India', inputType, options);
+    if (personal.country && /\bcountry\b|country of residence|current country|nationality|citizenship/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.country, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Candidate Country', aiPowered: false };
     }
-    if (/\bstate\b|province|region/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.state || 'Telangana', inputType, options);
+    if (personal.state && /\bstate\b|province|region/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.state, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Candidate State', aiPowered: false };
     }
 
     // 7B. Education Degree & Field of Study
     if (/\b(?:degree|education\s*degree|highest\s*(?:level\s*of\s*)?education|highest\s*degree|degree\s*level|qualification)\b/i.test(q)) {
-      const deg = options.length > 0 ? (options.find(o => /bachelor|b\.?tech|undergraduate|graduation/i.test(o)) || options[0]) : "Bachelor's Degree";
+      const fullDeg = this.profile.education?.degree || "Bachelor's Degree";
+      const deg = options.length > 0 ? (options.find(o => o.toLowerCase().includes(fullDeg.toLowerCase()) || /bachelor|b\.?tech|undergraduate|graduation/i.test(o)) || options[0]) : fullDeg;
       return { answer: deg, confidence: 0.95, source: 'Local Fallback — Education degree', aiPowered: false };
     }
-    if (/\b(?:field\s*of\s*study|major|specialization|discipline|branch\s*of\s*study|course\s*of\s*study)\b/i.test(q)) {
-      const fos = options.length > 0 ? (options.find(o => /computer|information|engineering|electronics/i.test(o)) || options[0]) : "Computer Science and Engineering";
+    if (this.profile.education?.fieldOfStudy && /\b(?:field\s*of\s*study|major|specialization|discipline|branch\s*of\s*study|course\s*of\s*study)\b/i.test(q)) {
+      const fosVal = this.profile.education.fieldOfStudy;
+      const fos = options.length > 0 ? (options.find(o => o.toLowerCase().includes(fosVal.toLowerCase())) || options[0]) : fosVal;
       return { answer: fos, confidence: 0.95, source: 'Local Fallback — Field of study', aiPowered: false };
     }
-    if (/postal code|zip code|pincode|pin code/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.postalCode || '500081', inputType, options);
+    if (personal.postalCode && /postal code|zip code|pincode|pin code/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.postalCode, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Candidate Postal Code', aiPowered: false };
     }
-    if (/\baddress\b|street address|address line|home address/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.address || personal.streetAddress || 'Hyderabad, Telangana, India', inputType, options);
+    if ((personal.address || personal.streetAddress) && /\baddress\b|street address|address line|home address/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.address || personal.streetAddress, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Candidate Address', aiPowered: false };
     }
-    if (/phone country code|country dial code|dialing code|phone code/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.phoneCountryCode || 'India (+91)', inputType, options);
+    if (personal.phoneCountryCode && /phone country code|country dial code|dialing code|phone code/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.phoneCountryCode, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Phone Country Code', aiPowered: false };
     }
-    if (/phone number|mobile number|contact number|cell phone/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.phoneDigits || '8688373517', inputType, options);
-      return { answer: ans, confidence: 0.96, source: 'Local Fallback — Phone Number', aiPowered: false };
+    if ((personal.phoneDigits || personal.phone) && /phone number|mobile number|contact number|cell phone/i.test(q)) {
+      const digits = personal.phoneDigits || String(personal.phone).replace(/\D/g, '').slice(-10);
+      if (digits) {
+        const ans = this.sanitizeAnswerForInputType(digits, inputType, options);
+        return { answer: ans, confidence: 0.96, source: 'Local Fallback — Phone Number', aiPowered: false };
+      }
     }
 
     // 8. Personal identity & Education
-    if (/first name|given name/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.firstName || 'Sai Krishna', inputType, options);
+    if (personal.firstName && /first name|given name/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.firstName, inputType, options);
       return { answer: ans, confidence: 0.98, source: 'Local Fallback — First Name', aiPowered: false };
     }
-    if (/last name|surname|family name/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.lastName || 'G', inputType, options);
+    if (personal.lastName && /last name|surname|family name/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.lastName, inputType, options);
       return { answer: ans, confidence: 0.98, source: 'Local Fallback — Last Name', aiPowered: false };
     }
-    if (/gender|sex/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(personal.gender || 'Male', inputType, options);
+    if (personal.gender && /gender|sex/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(personal.gender, inputType, options);
       return { answer: ans, confidence: 0.98, source: 'Local Fallback — Gender', aiPowered: false };
     }
-    if (/university|college|institution|school/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(this.profile.education?.institution || 'SRM Institute of Science and Technology', inputType, options);
+    if (this.profile.education?.institution && /university|college|institution|school/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(this.profile.education.institution, inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — Education Institution', aiPowered: false };
     }
-    if (/graduation year|year of graduation|year of passing/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(String(this.profile.education?.graduationYear || 2023), inputType, options);
+    if (this.profile.education?.graduationYear && /graduation year|year of graduation|year of passing/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(String(this.profile.education.graduationYear), inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — Graduation Year', aiPowered: false };
     }
-    if (/cgpa|gpa|percentage/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(String(this.profile.education?.cgpa || '8.9'), inputType, options);
+    if ((this.profile.education?.cgpa || this.profile.education?.percentage) && /cgpa|gpa|percentage/i.test(q)) {
+      const val = String(this.profile.education.cgpa || this.profile.education.percentage);
+      const ans = this.sanitizeAnswerForInputType(val, inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — CGPA', aiPowered: false };
     }
-    if (/current company|current employer|present employer/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(career.currentCompany || 'Tech Mahindra', inputType, options);
+    if (career.currentCompany && /current company|current employer|present employer/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(career.currentCompany, inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — Current Company', aiPowered: false };
     }
-    if (/current designation|current job title|current role/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(career.currentDesignation || 'Full Stack Developer', inputType, options);
+    if ((career.currentDesignation || career.primaryRole) && /current designation|current job title|current role/i.test(q)) {
+      const ans = this.sanitizeAnswerForInputType(career.currentDesignation || career.primaryRole, inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — Current Designation', aiPowered: false };
     }
 
@@ -1838,11 +1892,13 @@ Respond in this JSON format only:
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Background verification consent', aiPowered: false };
     }
     if (/currently employed|are you currently working|presently working/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType('Yes', inputType, options);
+      const employed = career.currentlyEmployed !== undefined ? (career.currentlyEmployed ? 'Yes' : 'No') : (career.currentCompany ? 'Yes' : 'No');
+      const ans = this.sanitizeAnswerForInputType(employed, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Current employment status', aiPowered: false };
     }
     if (/serving notice period|currently serving/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType('No', inputType, options);
+      const serving = career.currentlyServingNotice === true ? 'Yes' : 'No';
+      const ans = this.sanitizeAnswerForInputType(serving, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Serving notice status', aiPowered: false };
     }
     if (/all documents|relieving letter|payslips|form 16/i.test(q)) {
@@ -1850,14 +1906,15 @@ Respond in this JSON format only:
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Documentation readiness', aiPowered: false };
     }
 
-    // 9B. AI Tools, Vibe Coding, Copilot, ChatGPT, Claude, Gemini, Antigravity, AI Agents
-    if (/\b(?:vibe\s*coding|white\s*coding|ai\s*assisted\s*coding|coding\s*with\s*ai|ai\s*agents?|chatgpt|chat\s*gpt|copilot|github\s*copilot|claude|gemini|antigravity|generative\s*ai|gen\s*ai|prompt\s*engineering)\b/i.test(q)) {
+    // 9B. AI Tools, Vibe Coding, Copilot, ChatGPT, Claude, Gemini, Antigravity, AI Agents (ONLY if configured)
+    if (career.aiExperience?.years !== undefined && /\b(?:vibe\s*coding|white\s*coding|ai\s*assisted\s*coding|coding\s*with\s*ai|ai\s*agents?|chatgpt|chat\s*gpt|copilot|github\s*copilot|claude|gemini|antigravity|generative\s*ai|gen\s*ai|prompt\s*engineering)\b/i.test(q)) {
+      const yrs = String(career.aiExperience.years);
       if (inputType === 'number' || /\b(?:how\s*many\s*years|years\s*(?:of\s*)?experience|experience\s*in\s*years)\b/i.test(q)) {
-        const ans = this.sanitizeAnswerForInputType('3', inputType, options);
-        return { answer: ans, confidence: 0.98, source: 'Local Match — AI & Vibe Coding Experience (3 years)', aiPowered: false };
+        const ans = this.sanitizeAnswerForInputType(yrs, inputType, options);
+        return { answer: ans, confidence: 0.98, source: `Local Match — AI & Coding Experience (${yrs} years)`, aiPowered: false };
       }
-      const ans = this.sanitizeAnswerForInputType('Yes', inputType, options);
-      return { answer: ans, confidence: 0.98, source: 'Local Match — AI & Vibe Coding Proficiency (Yes)', aiPowered: false };
+      const ans = this.sanitizeAnswerForInputType(career.aiExperience.years > 0 ? 'Yes' : 'No', inputType, options);
+      return { answer: ans, confidence: 0.98, source: 'Local Match — AI & Coding Proficiency', aiPowered: false };
     }
 
     // 10. An unknown choice field needs Gemini. Do not assume "Yes" or pick

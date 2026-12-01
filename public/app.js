@@ -1579,7 +1579,14 @@ class AutoApplyApp {
     document.getElementById('prof-currentSalary').value = c.currentSalaryLPA || '';
     document.getElementById('prof-expectedSalary').value = c.expectedSalaryLPA || '';
     document.getElementById('prof-noticePeriod').value = c.noticePeriodDays || 30;
+    if (document.getElementById('prof-lastWorkingDay')) document.getElementById('prof-lastWorkingDay').value = c.lastWorkingDay || '';
+    if (document.getElementById('prof-servingNotice')) document.getElementById('prof-servingNotice').checked = !!c.currentlyServingNotice;
     document.getElementById('prof-relocate').checked = !!c.willingToRelocate;
+
+    const emailSubtitle = document.getElementById('email-modal-subtitle');
+    if (emailSubtitle && p.fullName) {
+      emailSubtitle.textContent = `Direct candidate outreach tailored for ${p.fullName}`;
+    }
     document.getElementById('prof-visa').checked = !!c.needsVisaSponsorship;
     document.getElementById('prof-coverIntro').value = this.profile.customCoverLetterIntro || '';
 
@@ -1633,31 +1640,38 @@ class AutoApplyApp {
     })).filter(s => s.name.length > 0);
 
     const curP = this.profile.personal || {};
+    const curC = this.profile.career || {};
     const updated = {
       ...this.profile,
       personal: {
+        ...curP,
         fullName: document.getElementById('prof-fullName').value.trim(),
         firstName: document.getElementById('prof-firstName')?.value.trim() || curP.firstName || '',
         lastName: document.getElementById('prof-lastName')?.value.trim() || curP.lastName || '',
         email: document.getElementById('prof-email').value.trim(),
         phone: document.getElementById('prof-phone').value.trim(),
-        phoneCountryCode: document.getElementById('prof-phoneCountryCode')?.value.trim() || curP.phoneCountryCode || 'India (+91)',
-        city: document.getElementById('prof-city')?.value.trim() || curP.city || 'Hyderabad',
-        state: document.getElementById('prof-state')?.value.trim() || curP.state || 'Telangana',
-        country: document.getElementById('prof-country')?.value.trim() || curP.country || 'India',
-        postalCode: document.getElementById('prof-postalCode')?.value.trim() || curP.postalCode || '500081',
-        streetAddress: document.getElementById('prof-streetAddress')?.value.trim() || curP.streetAddress || 'Hyderabad, Telangana',
-        gender: document.getElementById('prof-gender')?.value.trim() || curP.gender || 'Male',
+        phoneCountryCode: document.getElementById('prof-phoneCountryCode')?.value.trim() || curP.phoneCountryCode || '',
+        city: document.getElementById('prof-city')?.value.trim() || curP.city || '',
+        state: document.getElementById('prof-state')?.value.trim() || curP.state || '',
+        country: document.getElementById('prof-country')?.value.trim() || curP.country || '',
+        postalCode: document.getElementById('prof-postalCode')?.value.trim() || curP.postalCode || '',
+        streetAddress: document.getElementById('prof-streetAddress')?.value.trim() || curP.streetAddress || '',
+        gender: document.getElementById('prof-gender')?.value.trim() || curP.gender || '',
         location: document.getElementById('prof-location').value.trim(),
         linkedInUrl: document.getElementById('prof-linkedin').value.trim(),
         portfolioUrl: document.getElementById('prof-github').value.trim()
       },
       career: {
+        ...curC,
         primaryRole: document.getElementById('prof-primaryRole').value.trim(),
         totalYearsExperience: parseInt(document.getElementById('prof-totalExp').value, 10) || 0,
         currentSalaryLPA: document.getElementById('prof-currentSalary').value.trim(),
         expectedSalaryLPA: document.getElementById('prof-expectedSalary').value.trim(),
         noticePeriodDays: parseInt(document.getElementById('prof-noticePeriod').value, 10) || 30,
+        lastWorkingDay: document.getElementById('prof-lastWorkingDay')?.value.trim() || curC.lastWorkingDay || '',
+        currentlyServingNotice: document.getElementById('prof-servingNotice')
+          ? document.getElementById('prof-servingNotice').checked
+          : !!curC.currentlyServingNotice,
         willingToRelocate: document.getElementById('prof-relocate').checked,
         needsVisaSponsorship: document.getElementById('prof-visa').checked
       },

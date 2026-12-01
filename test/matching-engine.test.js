@@ -7,7 +7,7 @@ test('MatchingEngine - Multi-Dimensional Job Matching & Experience Compatibility
   const profile = ProfileManager.normalizeProfile({
     career: {
       totalYearsExperience: 2.7,
-      currentCompany: 'Tech Mahindra',
+      currentCompany: 'Example Systems',
       willingToRelocate: true,
       workModePreferences: ['Office', 'Hybrid', 'Remote'],
       targetRoles: ['Angular Developer', 'Java Developer', 'Java Full Stack Developer']

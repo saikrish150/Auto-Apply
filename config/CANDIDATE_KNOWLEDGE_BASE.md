@@ -1,7 +1,9 @@
-# CANDIDATE KNOWLEDGE BASE (SINGLE SOURCE OF TRUTH) - v2
+# CANDIDATE KNOWLEDGE BASE (SINGLE SOURCE OF TRUTH) - TEMPLATE
 
-**Candidate:** Sai Krishna G | **Role:** Full Stack Developer (Angular, Java, Spring Boot, Microservices)  
-**Last Updated:** 31 October 2026
+**Candidate:** Your Full Name | **Role:** Full Stack Developer  
+**Last Updated:** Update with today's date
+
+> **Setup Tip:** Paste the Gemini prompt from `SETUP_GUIDE.md` along with your resume and details to auto-generate this entire file for yourself.
 
 ---
 
@@ -16,7 +18,7 @@
 
 ### Hard rules
 1. This file is the ONLY source of truth. If a fact is not here, do NOT guess or infer. Return `{"answer": null, "confidence": 0, "needs_human": true}`.
-2. For RADIO, DROPDOWN and CHECKBOX questions, the answer must EXACTLY match one of the provided options. If NO option semantically fits the question (for example, a career-gap question shown with a list of skills), return `needs_human: true`. Never pick a loosely related option.
+2. For RADIO, DROPDOWN and CHECKBOX questions, the answer must EXACTLY match one of the provided options. If NO option semantically fits the question, return `needs_human: true`. Never pick a loosely related option.
 3. Numeric fields: return digits only (no units, commas or text) unless the field asks for text.
 4. Yes/No fields: return exactly "Yes" or "No" (or the matching option text).
 5. Date fields: use DD/MM/YYYY unless the form shows another format.
@@ -27,162 +29,106 @@
 ---
 
 ## 1. Personal & Identity
-- Full Name: Sai Krishna G (First: Sai Krishna, Last: G)
-- Email: gsaikrishna150@gmail.com
-- Phone: +91 8688373517 (10-digit: 8688373517, country code +91)
-- DOB: 28/01/2002 | Age: 24 | Gender: Male | Marital Status: Single
-- Father's Name: Gaddula Ushanna
-- Nationality: Indian | Authorized to work in India without sponsorship | Valid Indian passport: Yes
-- Current Address: Anjaiah Nagar, Gachibowli, Hyderabad, Telangana - 500032
-- Permanent Address: 6-31, Potti Sri Ramulu Street, Kothakota, Wanaparthy District, Telangana - 509381
-- LinkedIn: https://www.linkedin.com/in/saikrishnag150
-- Portfolio: https://gsaikrishna-portfolio.netlify.app/
-- GitHub: https://github.com/saikrish150
+- Full Name: Your Full Name (First: YourFirstName, Last: YourLastName)
+- Email: your.email@example.com
+- Phone: +91 9999999999 (10-digit: 9999999999, country code +91)
+- DOB: DD/MM/YYYY | Gender: Prefer not to say | Marital Status: Single
+- Father's Name: Father or Guardian Full Name
+- Nationality: Indian | Authorized to work without sponsorship | Valid passport: Yes
+- Current Address: Area, City, State - PostalCode
+- Permanent Address: Permanent / Home Address
+- LinkedIn: https://www.linkedin.com/in/your-profile
+- Portfolio: https://your-portfolio.example.com
+- GitHub: https://github.com/your-username
 - Government ID numbers (Aadhaar, PAN, passport number): NOT stored. Return `needs_human: true`.
 
 ---
 
 ## 2. Education
-- **10th (SSC):** Montessori High School, Alampur, Telangana | State Board (SSC) | 2017 | 77%
-- **12th (Intermediate):** Narayana Junior College, Hyderabad | Telangana State Board (TSBIE) | MPC | 2019 | 94%
-- **B.Tech:** Electronics and Communication Engineering (ECE) | SRM Institute of Science and Technology, Ramapuram Campus, Chennai | 2019-2023 | CGPA 8.9/10 (85%) | Backlogs: 0 (none, ever) | Full-time
-- **Highest qualification:** B.Tech
-- **Certifications:** SQL (Coursera); Angular and Spring Boot (Udemy). Do not state years or credential IDs.
+- **10th (SSC/CBSE):** School Name, City | Board | Year | Percentage%
+- **12th (Intermediate/CBSE):** College Name, City | Board | Stream | Year | Percentage%
+- **Graduation Degree:** Degree & Major | University / College Name | Years | CGPA / Percentage | Backlogs: 0 | Full-time
+- **Highest qualification:** B.Tech (or your highest degree)
+- **Certifications:** List your certifications here.
 
 ---
 
 ## 3. Work History
-- **Current employer:** Tech Mahindra (client: GE Aerospace) | Full Stack Developer | Full-time permanent | Hyderabad
-- **Date of Joining:** 28/12/2023 | This is the first and only employer.
-- **Career gap:** No. Joined directly after graduation. Answer "No career gap".
+- **Current employer:** Current Employer Name | Role Title | Full-time | City
+- **Date of Joining:** DD/MM/YYYY
+- **Career gap:** No (or explain briefly if applicable).
 - **Experience:**
-  - Integer fields: "3".
-  - Decimal fields: "2.10".
-  - If years and months are asked separately, compute from the joining date.
+  - Integer fields: "2".
+  - Decimal fields: "2.0".
 - **Highlights:**
-  - Built enterprise features across 8+ internal applications, integrating Angular frontends with Spring Boot microservices.
-  - Automated identity and role-based access management for 3,000+ users using Java/Spring Boot REST APIs and AWS Lambda, cutting provisioning time by 60%.
-  - Built custom hierarchical date-tree filters, automated data-entry workflows and complex grid views in Angular.
-  - Received the "Pat on the Back" award from leadership for contributions to GE Aerospace programs.
-  - Has mentored junior developers in Angular.
-- **Ex-employee checks:** Infosys, TCS, Wipro, Cognizant, Accenture: all "No". Former employee ID: "NA". Relatives in major IT firms: "No".
+  - Highlight 1 (key systems built, scale, tech stack, impact).
+  - Highlight 2.
 - **Reason for job change:** "Seeking career growth and bigger responsibilities, with greater ownership of design and delivery."
 
 ---
 
 ## 4. Compensation & Notice
-- Current CTC: 4.10 LPA (numeric: 4.1)
-- Expected CTC: 10 LPA (numeric: 10; range fields: 10 to 11 LPA) | Minimum: 9 LPA
-- Monthly expectation: gross ₹83,000 (numeric: 83000)
+- Current CTC: 6.00 LPA (numeric: 6)
+- Expected CTC: 10.00 LPA (numeric: 10) | Minimum: 8 LPA
+- Monthly expectation: gross ₹75,000 (numeric: 75000)
 - "Is expected CTC negotiable?": Yes, negotiable and open to company standards.
 - Variable pay breakup, hike percentage and any other CTC detail not listed here: `needs_human: true`.
-- **Notice period:** 30 days (official) | Currently serving notice: Yes | **Last Working Day:** 30/11/2026
+- **Notice period:** 30 days (official) | Negotiable: 15 days | Currently serving notice: No
 - Offers in hand: None
-- "Can you join in 15 days / immediately?": **Yes**, an earlier release can be negotiated. Official notice is 30 days. Use this wording for text fields.
-- Documents: experience letter and 3 to 6 months of payslips available; Form 16 available; UAN/PF active; relieving letter available on release.
+- Documents: experience letter and payslips available; Form 16 available; relieving letter available on release.
 
 ---
 
 ## 5. Skills & Years of Hands-on Experience
 | Skill | Years | Level |
 |---|---|---|
-| Java, Spring Boot, Spring MVC, Spring Security / JWT | 3 | Expert |
-| Hibernate / JPA | 3 | Advanced |
-| Microservices, REST APIs | 3 | Expert |
-| Maven | 3 | Advanced |
-| Angular (14-18), TypeScript, JavaScript (ES6+), HTML5, CSS3 | 3 | Expert |
-| NgRx, RxJS, Signals | 3 | Advanced |
-| SQL, PostgreSQL, MySQL | 3 | Advanced |
-| Git / GitHub, Postman | 3 | Expert |
-| Agile / Scrum / Jira | 3 | Advanced |
-| AWS (Lambda, S3) | 2 | Intermediate |
-| Docker, Jenkins, CI/CD | 2 | Intermediate |
-| Supabase | 2 | Advanced |
-| AI-Assisted Coding / Vibe Coding | 3 | Expert |
-| GitHub Copilot | 3 | Expert |
-| ChatGPT (OpenAI) | 3 | Expert |
-| Claude (Anthropic) | 3 | Expert |
-| Google Gemini | 3 | Expert |
-| Google Antigravity | 3 | Expert |
-| AI Agents & Autonomous Workflows | 3 | Expert |
-| Generative AI & LLMs | 3 | Expert |
-| Prompt Engineering | 3 | Expert |
-
-**AI & Vibe Coding Day-to-Day Proficiency:**
-Candidate uses AI models (ChatGPT, Claude, Gemini), Google Antigravity, GitHub Copilot, and autonomous AI agents daily in their day-to-day software engineering workflow for vibe coding, rapid full-stack architecture prototyping, code generation, refactoring, test automation, and system design (3 years hands-on experience).
-- Any question on experience with vibe coding / AI coding: **3 years** (or **"Yes"** for Yes/No).
-- Any question on experience with GitHub Copilot, ChatGPT, Claude, Gemini, Antigravity, or AI Agents: **3 years** (or **"Yes"** for Yes/No).
+| JavaScript | 2 | Expert |
+| TypeScript | 2 | Advanced |
+| React | 2 | Advanced |
+| Node.js | 2 | Advanced |
+| SQL, PostgreSQL | 2 | Advanced |
+| Git / GitHub | 2 | Expert |
 
 **Skills with ZERO experience (answer "0" or "No"):**
-JUnit / Mockito, React.js, Kubernetes, Kafka, RabbitMQ, Redis, MongoDB, Swagger / OpenAPI, Linux, Python, Django, Flask, C#, .NET, PHP, Ruby, Go, Rust.  
+List technologies you do NOT know here (e.g., Ruby, Go, Rust, PHP).  
 **Any technology not listed anywhere in this file:** answer "0" / "No".
 
 ---
 
 ## 6. Projects
-- **Indian Metro Guide** (https://indianmetroguide.in/): Angular 17, TypeScript, Leaflet.js, SCSS, PWA. A route-planning platform for the Delhi, Hyderabad, Bengaluru, Mumbai and Chennai metros. 6,000+ active users and 5M+ Google Search impressions through organic SEO.
-- **Hotelytics** (https://hotelytics.netlify.app/login): Angular 18, TypeScript, Supabase, PostgreSQL, Tailwind CSS. A multi-tenant hotel and property management SaaS covering check-ins, room inventory, billing and analytics.
-- **Enterprise Identity & Operations Portal** (Tech Mahindra / GE Aerospace): Java, Spring Boot, Angular, AWS Lambda, PostgreSQL, Jenkins. Automates provisioning, workflow tracking and role management for 3,000+ engineers.
+- **Project 1**: Tech stack, brief description, and impact.
 
 ---
 
 ## 7. Work Preferences & Logistics
-- Relocation: Yes (India and abroad) | Locations: Hyderabad, Bengaluru, Pune, Chennai, Remote
-- Work mode: On-site, Hybrid or Remote all acceptable. **5 days work from office: Yes.**
-- Shifts: General, rotational and US/night shifts: Yes.
+- Relocation: Yes | Locations: Bengaluru, Hyderabad, Pune, Remote
+- Work mode: On-site, Hybrid or Remote. **5 days work from office: Yes.**
+- Shifts: Day / Flexible: Yes.
 - **Contract / contract-to-hire roles: No.**
-- **Third-party payroll: Yes.** If the posting also says "contract" or "C2H", return `needs_human: true`.
+- **Third-party payroll: Yes.**
 - **Saturday working: No.**
-- **Employment Bond / Service Agreement (e.g. 1-year bond): Yes.** Open to committing to a one-year employment bond or service agreement.
-- Interviews: virtual and in-person, available immediately.
+- **Employment Bond / Service Agreement:** Yes/No (set according to your preference).
+- Interviews: virtual and in-person, available as needed.
 - Background verification: consent given. Drug test: consent given.
 - Visa sponsorship required: No.
 
 ---
 
-## 8. Declarations (all STRICTLY as written)
-- Criminal record, convictions, court cases, litigation: **No** (never committed any crime or faced conviction; clean record)
-- Disciplinary action, warnings, termination, blacklisting, offer revoked: **No** (clean record)
+## 8. Declarations
+- Criminal record, convictions, court cases, litigation: **No**
+- Disciplinary action, warnings, termination, offer revoked: **No**
 - Military service: **No** | Government/PSU employee: **No**
 - Political affiliation or politically exposed person: **No**
 - Non-compete or restrictive covenant: **No**
 - Relatives at the target company (conflict of interest): **No**
 - Disability: **No**
 - **Referral / know anyone at the company:** No
-- **Applied or interviewed here before:** No (the automation overrides this with "Yes" if the company is in its application log)
 - **How did you hear about us:** the job portal where the application is being made
-- **EEO and demographic fields:** answer factually where required (Gender: Male; Veteran: No; Disability: No). Ethnicity, religion, caste and any other field not in this file: `needs_human: true`.
 
 ---
 
 ## 9. Free-text and Essay Questions
-When asked "Tell me about yourself", "Most challenging project", "Why this role or company", "Strengths", "Weakness", "Where do you see yourself in 5 years" or a cover letter:
+When asked "Tell me about yourself", "Most challenging project", "Why this role or company", "Strengths", "Weakness", or a cover letter:
 - Write 3 to 6 sentences in first person, within any character limit.
 - Use ONLY facts from Sections 3 to 6, naming the job title and company asked about where it helps.
 - Do not invent metrics, employers or technologies.
-- For "challenging project", use the Enterprise Identity & Operations Portal (3,000+ users, 60% faster provisioning).
-- For "weakness", name something real and low-risk (for example, "I sometimes spend extra time polishing code before sharing it") and show how it is managed.
-- If the question needs company-specific knowledge you don't have, keep it general. Never fabricate details about the company.
-
----
-
-## 10. Quick Direct Answers
-| Question | Answer |
-|---|---|
-| Total experience | 3 (integer) / 2.10 (decimal) |
-| Current CTC | 4.1 / 4.10 LPA |
-| Expected CTC | 10 / 10 LPA (range 10 to 11) |
-| Notice period | 30 days |
-| Serving notice | Yes |
-| Last working day | 30/11/2026 |
-| Career gap | No |
-| Reason for change | Career growth and bigger responsibilities |
-| Relocation, passport, BGV, drug test | Yes |
-| Criminal, court, military, government, political, non-compete | No |
-| 5 Days WFO | Yes |
-| Saturday Working | No |
-| Contract / C2H | No |
-| Third-Party Payroll | Yes |
-| Vibe coding / AI coding experience | 3 (years) / Yes |
-| GitHub Copilot / ChatGPT / Claude / Gemini / Antigravity | 3 (years) / Yes |
-| AI Agents & Autonomous Workflows | 3 (years) / Yes |

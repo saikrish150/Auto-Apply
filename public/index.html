@@ -1086,11 +1086,11 @@
                   </div>
                   <div class="form-group">
                     <label for="prof-firstName">First Name</label>
-                    <input type="text" id="prof-firstName" class="form-input" placeholder="e.g. Sai Krishna">
+                    <input type="text" id="prof-firstName" class="form-input" placeholder="e.g. Alex">
                   </div>
                   <div class="form-group">
                     <label for="prof-lastName">Last Name</label>
-                    <input type="text" id="prof-lastName" class="form-input" placeholder="e.g. G">
+                    <input type="text" id="prof-lastName" class="form-input" placeholder="e.g. Rivera">
                   </div>
                 </div>
 
@@ -1112,11 +1112,11 @@
                 <div class="form-row three-col">
                   <div class="form-group">
                     <label for="prof-city">City</label>
-                    <input type="text" id="prof-city" class="form-input" placeholder="e.g. Hyderabad">
+                    <input type="text" id="prof-city" class="form-input" placeholder="e.g. Bengaluru">
                   </div>
                   <div class="form-group">
                     <label for="prof-state">State / Province</label>
-                    <input type="text" id="prof-state" class="form-input" placeholder="e.g. Telangana">
+                    <input type="text" id="prof-state" class="form-input" placeholder="e.g. Karnataka">
                   </div>
                   <div class="form-group">
                     <label for="prof-country">Country</label>
@@ -1127,15 +1127,15 @@
                 <div class="form-row three-col">
                   <div class="form-group">
                     <label for="prof-postalCode">Postal / PIN Code</label>
-                    <input type="text" id="prof-postalCode" class="form-input" placeholder="e.g. 500081">
+                    <input type="text" id="prof-postalCode" class="form-input" placeholder="e.g. 560001">
                   </div>
                   <div class="form-group">
                     <label for="prof-streetAddress">Street Address</label>
-                    <input type="text" id="prof-streetAddress" class="form-input" placeholder="e.g. Madhapur, HITEC City">
+                    <input type="text" id="prof-streetAddress" class="form-input" placeholder="e.g. 123 Main Street, Indiranagar">
                   </div>
                   <div class="form-group">
                     <label for="prof-gender">Gender</label>
-                    <input type="text" id="prof-gender" class="form-input" placeholder="e.g. Male">
+                    <input type="text" id="prof-gender" class="form-input" placeholder="e.g. Male / Female / Prefer not to say">
                   </div>
                 </div>
 
@@ -1180,6 +1180,19 @@
                   <div class="form-group">
                     <label for="prof-noticePeriod">Notice Period (Days)</label>
                     <input type="number" id="prof-noticePeriod" class="form-input" placeholder="e.g. 30">
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="prof-lastWorkingDay">Last Working Day (DD/MM/YYYY)</label>
+                    <input type="text" id="prof-lastWorkingDay" class="form-input" placeholder="e.g. 31/12/2026 (optional)">
+                  </div>
+                  <div class="checkbox-group" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+                    <label>
+                      <input type="checkbox" id="prof-servingNotice">
+                      Currently Serving Notice Period
+                    </label>
                   </div>
                 </div>
 
@@ -1538,7 +1551,7 @@
             <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
               <div class="form-group">
                 <label for="cred-global-email" style="font-weight: 600; color: #cbd5e1;">Global Portal Email:</label>
-                <input type="email" id="cred-global-email" class="form-control" placeholder="gsaikrishna150@gmail.com" value="gsaikrishna150@gmail.com" style="width: 100%;">
+                <input type="email" id="cred-global-email" class="form-control" placeholder="your.email@example.com" value="" style="width: 100%;">
                 <small style="color: var(--text-muted); display: block; margin-top: 0.35rem;">Used for Workday, Greenhouse, Lever, and general ATS account logins</small>
               </div>
 
@@ -1905,7 +1918,7 @@ npm start
         <div class="modal-header">
           <div>
             <h3>Recruiter Follow-Up Outreach Pitch</h3>
-            <p class="modal-subtitle" id="email-modal-subtitle">Direct candidate outreach tailored for Sai Krishna G</p>
+            <p class="modal-subtitle" id="email-modal-subtitle">Direct candidate outreach tailored from your profile</p>
           </div>
           <button class="modal-close-btn" id="btn-close-email-modal">&times;</button>
         </div>

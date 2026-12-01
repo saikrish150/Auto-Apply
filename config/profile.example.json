@@ -1,0 +1,179 @@
+{
+  "personal": {
+    "fullName": "Your Full Name",
+    "firstName": "YourFirstName",
+    "lastName": "YourLastName",
+    "email": "your.email@example.com",
+    "phone": "+91 9999999999",
+    "phoneCountryCode": "India (+91)",
+    "phoneDigits": "9999999999",
+    "dateOfBirth": "DD/MM/YYYY",
+    "gender": "Prefer not to say",
+    "maritalStatus": "Single",
+    "fatherName": "Father or Guardian Full Name",
+    "nationality": "Indian",
+    "hasPassport": true,
+    "location": "City, State, Country",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "country": "India",
+    "postalCode": "560001",
+    "streetAddress": "Street / Area, City, State",
+    "address": "Street / Area, City, State - 560001",
+    "permanentAddress": "Permanent / Home Address",
+    "linkedInUrl": "https://www.linkedin.com/in/your-profile",
+    "githubUrl": "https://github.com/your-username",
+    "portfolioUrl": "https://your-portfolio.example.com",
+    "resumePath": ""
+  },
+  "career": {
+    "primaryRole": "Full Stack Developer",
+    "targetRoles": [
+      "Full Stack Developer",
+      "Backend Developer",
+      "Frontend Developer",
+      "Software Engineer"
+    ],
+    "totalYearsExperience": 2,
+    "experienceInteger": 2,
+    "experienceDecimal": "2.0",
+    "dateOfJoining": "DD/MM/YYYY",
+    "lastWorkingDay": "",
+    "careerGap": "No",
+    "reasonForChange": "Seeking career growth and bigger responsibilities, with greater ownership of design and delivery.",
+    "currentCompany": "Current Employer Name",
+    "currentClient": "",
+    "currentDesignation": "Software Developer",
+    "currentSalaryLPA": 6,
+    "currentSalaryFormatted": "6.00 LPA",
+    "expectedSalaryLPA": 10,
+    "expectedSalaryFormatted": "10.00 LPA",
+    "minimumSalaryLPA": 8,
+    "monthlyInHandExpectation": 75000,
+    "officialNoticePeriodDays": 30,
+    "negotiableNoticePeriodDays": 15,
+    "noticePeriodDays": 30,
+    "currentlyServingNotice": false,
+    "currentlyEmployed": true,
+    "noticePeriodDescription": "30 days official (15 days negotiable)",
+    "willingToRelocate": true,
+    "fiveDaysInOffice": true,
+    "saturdayWorking": false,
+    "contractOrC2H": false,
+    "thirdPartyPayroll": true,
+    "employmentBondCommitment": true,
+    "clientHandling": true,
+    "hasPfAccount": false,
+    "preferredLocations": [
+      "Bengaluru",
+      "Hyderabad",
+      "Pune",
+      "Remote"
+    ],
+    "workModePreferences": [
+      "Office",
+      "Hybrid",
+      "Remote"
+    ],
+    "needsVisaSponsorship": false,
+    "workAuthorization": "Authorized to work without restriction",
+    "shiftPreference": "Flexible / Day",
+    "offersInHand": "None",
+    "interviewAvailability": "Available for both Virtual and In-Person interviews",
+    "previousCompanies": [],
+    "zeroExperienceSkills": [
+      "Ruby",
+      "Go",
+      "Rust",
+      "PHP"
+    ]
+  },
+  "skills": [
+    {
+      "name": "JavaScript",
+      "years": 2,
+      "proficiency": "Expert"
+    },
+    {
+      "name": "TypeScript",
+      "years": 2,
+      "proficiency": "Advanced"
+    },
+    {
+      "name": "React",
+      "years": 2,
+      "proficiency": "Advanced"
+    },
+    {
+      "name": "Node.js",
+      "years": 2,
+      "proficiency": "Advanced"
+    },
+    {
+      "name": "SQL, PostgreSQL",
+      "years": 2,
+      "proficiency": "Advanced"
+    },
+    {
+      "name": "Git / GitHub",
+      "years": 2,
+      "proficiency": "Expert"
+    }
+  ],
+  "experience": [
+    {
+      "title": "Software Developer",
+      "company": "Current Employer Name",
+      "duration": "Month Year – Present",
+      "highlights": "Replace with 2-4 bullet points summarizing your production projects, key technologies, and measurable impact."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Sample Project Name",
+      "techStack": "Tech Stack Used",
+      "liveUrl": "",
+      "highlights": "Replace with a concise summary of a key personal or academic project."
+    }
+  ],
+  "education": {
+    "degree": "B.Tech in Computer Science and Engineering",
+    "fieldOfStudy": "Computer Science and Engineering",
+    "institution": "Your University / College Name",
+    "graduationYear": 2024,
+    "cgpa": "8.5 / 10",
+    "percentage": "82%",
+    "backlogs": 0,
+    "ssc": {
+      "school": "Your 10th School Name",
+      "board": "SSC / CBSE",
+      "year": 2018,
+      "percentage": "85%"
+    },
+    "intermediate": {
+      "college": "Your 12th College Name",
+      "board": "State Board / CBSE",
+      "stream": "MPC",
+      "year": 2020,
+      "percentage": "88%"
+    }
+  },
+  "achievements": [
+    "Replace with awards, hackathons, or mentorship highlights."
+  ],
+  "certifications": [
+    "Replace with relevant technical certifications."
+  ],
+  "screeningQA": [
+    {
+      "pattern": "how.*did.*hear.*about",
+      "answerType": "fixed",
+      "defaultAnswer": "LinkedIn",
+      "notes": "Default job source answer"
+    }
+  ],
+  "customCoverLetterIntro": "Replace with a 2-3 sentence introduction highlighting your role, years of experience, and primary tech stack.",
+  "canonicalVersion": "2.0.0",
+  "profileVersion": 1,
+  "lastUpdated": "2026-01-01T00:00:00.000Z"
+}

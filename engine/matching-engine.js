@@ -51,7 +51,7 @@ class MatchingEngine {
 
     const candidateExp = typeof profile.career?.totalYearsExperience === 'number'
       ? profile.career.totalYearsExperience
-      : 3.0;
+      : (parseFloat(profile.career?.totalYearsExperience) || 2.0);
 
     const skills = profile.skills || [];
 
@@ -60,17 +60,24 @@ class MatchingEngine {
       this.evaluateTechnicalSkills(rawText, skills, rawTitle);
 
     // 2. Experience & Seniority Compatibility
+    const targetRoles = profile.career?.targetRoles || [];
     const { experienceScore, experienceCategory, experienceRange, seniorityDetected, minYears, maxYears } = 
-      this.evaluateExperience(rawTitle, rawText, candidateExp);
+      this.evaluateExperience(rawTitle, rawText, candidateExp, targetRoles);
 
     // 3. Role & Responsibility Alignment
-    const roleScore = this.evaluateRoleAlignment(rawTitle, rawText, profile.career?.targetRoles, isNonTech);
+    const roleScore = this.evaluateRoleAlignment(rawTitle, rawText, targetRoles, isNonTech, skills);
 
     // 4. Mandatory Qualifications Assessment
     const mandatoryScore = this.evaluateMandatory(rawText, matchedSkills, isNonTech, rawTitle);
 
     // 5. Location & Work Mode Fit
-    const locationScore = this.evaluateLocationAndWorkMode(location, rawText, profile.personal?.city, profile.career?.willingToRelocate);
+    const locationScore = this.evaluateLocationAndWorkMode(
+      location,
+      rawText,
+      profile.personal?.city || '',
+      profile.career?.willingToRelocate !== false,
+      profile.career?.preferredLocations || []
+    );
 
     // 6. Employment Preferences
     const preferencesScore = 85; // Baseline good fit for full-time standard positions
@@ -85,12 +92,12 @@ class MatchingEngine {
       (preferencesScore * this.WEIGHTS.employmentPreferences)
     );
 
-    // User directive:
-    // 1. Skip if 4+ or 5+ years of experience required
-    // 2. Skip if non-technical or no relevant skills (Java, Spring Boot, Angular, Backend)
-    // 3. Apply if relevant skills found AND experience is within 3 years (or unspecified)
+    // Dynamic candidate-calibrated fit logic:
+    // 1. Skip non-technical roles or listings with zero matching candidate skills
+    // 2. Skip listings whose minimum required years substantially exceed candidate's experience
     const hasRelevantSkills = matchedSkills.length > 0;
-    const isOverExperience = (minYears !== null && minYears >= 4.0) || experienceCategory === this.EXPERIENCE_CATEGORIES.BELOW_MANDATORY;
+    const isOverExperience = experienceCategory === this.EXPERIENCE_CATEGORIES.BELOW_MANDATORY ||
+      (minYears !== null && minYears > (candidateExp + 0.9));
 
     let overallFitScore = weightedScore;
     let isRecommended = false;
@@ -105,7 +112,7 @@ class MatchingEngine {
       overallFitScore = Math.min(overallFitScore, 30);
       isRecommended = false;
     } else {
-      overallFitScore = Math.max(overallFitScore, 90);
+      overallFitScore = Math.max(overallFitScore, Math.min(minMatchScore + 20, 90));
       isRecommended = true;
     }
 
@@ -170,20 +177,29 @@ class MatchingEngine {
 
     for (const skill of candidateSkills) {
       const sName = skill.name.toLowerCase();
-      // Token check
-      const tokens = sName.split(/[\/\,\s\(\)\+]+/).filter(t => t.length > 2);
-      let isFound = tokens.some(tok => lowerText.includes(tok));
+      // Token check (use word boundaries for short tokens like UI, Go, SQL, AWS to avoid substring false positives)
+      const tokens = sName.split(/[\/\,\s\(\)\+]+/).filter(t => t.length >= 2);
+      let isFound = tokens.some(tok => {
+        if (tok.length <= 3) {
+          const escaped = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(lowerText);
+        }
+        return lowerText.includes(tok);
+      });
 
-      // Domain equivalence: if backend/software engineer role, recognize candidate core stack competencies
+      // Domain equivalence: if software/backend/frontend/fullstack role, recognize matching competencies from candidate's own skill list
       if (!isFound && isDevOrEngRole) {
-        if ((sName.includes('java') || sName.includes('spring')) && 
-            (lowerText.includes('backend') || lowerText.includes('back end') || lowerText.includes('microservice') || lowerText.includes('api') || lowerText.includes('server'))) {
+        if ((sName.includes('java') || sName.includes('spring') || sName.includes('node') || sName.includes('python') || sName.includes('django') || sName.includes('fastapi') || sName.includes('.net') || sName.includes('golang')) &&
+            (/\bbackend\b|\bback end\b|microservice|\bapi\b|\bserver\b/i.test(lowerText))) {
           isFound = true;
-        } else if (sName.includes('rest') && 
-            (lowerText.includes('api') || lowerText.includes('backend') || lowerText.includes('service') || lowerText.includes('endpoint'))) {
+        } else if ((sName.includes('angular') || sName.includes('react') || sName.includes('vue') || sName.includes('next') || sName.includes('typescript')) &&
+            (/\bfrontend\b|\bfront end\b|\bui\b|\bweb app\b/i.test(lowerText))) {
           isFound = true;
-        } else if (sName.includes('sql') && 
-            (lowerText.includes('database') || lowerText.includes('data') || lowerText.includes('db') || lowerText.includes('backend'))) {
+        } else if (sName.includes('rest') &&
+            (/\bapi\b|\bapis\b|\bbackend\b|\bservice\b|\bendpoint\b/i.test(lowerText))) {
+          isFound = true;
+        } else if (sName.includes('sql') &&
+            (/\bdatabase\b|\bdata\b|\bdb\b|\bbackend\b/i.test(lowerText))) {
           isFound = true;
         }
       }
@@ -193,8 +209,12 @@ class MatchingEngine {
       }
     }
 
-    // Common stack requirements to check for gaps
-    const requiredChecks = ['angular', 'java', 'spring', 'typescript', 'sql', 'rest'];
+    // Derive core checks dynamically from candidate's own profile skills
+    const coreTokens = candidateSkills
+      .slice(0, 8)
+      .map(s => String(s.name || '').toLowerCase().split(/[\/\,\s\(\)\+]+/)[0])
+      .filter(t => t.length >= 2);
+    const requiredChecks = coreTokens.length > 0 ? Array.from(new Set(coreTokens)) : ['software', 'development'];
     const preferredChecks = ['docker', 'aws', 'kubernetes', 'kafka', 'graphql', 'ci/cd'];
 
     for (const req of requiredChecks) {
@@ -226,8 +246,10 @@ class MatchingEngine {
     };
   }
 
-  static evaluateExperience(title, text, candidateExp = 3.0) {
+  static evaluateExperience(title, text, candidateExp = 2.0, targetRoles = []) {
     // Detect seniority keywords in title
+    const targetLower = (targetRoles || []).map(r => String(r).toLowerCase()).join(' ');
+    const expectsSenior = candidateExp >= 5 || /\b(?:senior|lead|principal|architect|staff)\b/i.test(targetLower);
     const isExecOrArch = /\b(?:architect|principal|staff|director|vp|head)\b/i.test(title);
     const isSeniorTitle = /\b(?:senior|lead|sr\.?)\b/i.test(title);
     const isJuniorTitle = /\b(?:junior|entry|trainee|associate|intern)\b/i.test(title);
@@ -262,19 +284,17 @@ class MatchingEngine {
 
     let category = this.EXPERIENCE_CATEGORIES.NOT_SPECIFIED;
     let experienceScore = 85;
+    const maxAllowedMinYears = candidateExp + 0.9;
 
     if (minYears !== null) {
-      if (minYears >= 4.0 || isExecOrArch) {
-        // User directive: "if you found the job has 5 plus or 4 plus years of expense then skip it"
+      if (minYears > maxAllowedMinYears || (isExecOrArch && candidateExp < 7 && !expectsSenior)) {
         category = this.EXPERIENCE_CATEGORIES.BELOW_MANDATORY;
         experienceScore = 30;
       } else {
-        // User directive: "if it is less than or equal to like within the 3 pairs then you should apply it"
-        // e.g. 0-2 yrs, 1-3 yrs, 2-3 yrs, 2-4 yrs where min is 2, 3 yrs
         category = this.EXPERIENCE_CATEGORIES.MEETS_REQUIRED;
         experienceScore = 95;
       }
-    } else if (isExecOrArch) {
+    } else if (isExecOrArch && candidateExp < 7 && !expectsSenior) {
       category = this.EXPERIENCE_CATEGORIES.BELOW_MANDATORY;
       experienceScore = 30;
     } else if (isJuniorTitle) {
@@ -287,7 +307,7 @@ class MatchingEngine {
 
     const rangeStr = minYears !== null
       ? `${minYears}${maxYears ? `-${maxYears}` : '+'} years`
-      : (isExecOrArch ? '8+ years (Architect/Principal inferred)' : (isSeniorTitle ? 'Senior inferred' : 'Within 3 yrs / Unspecified'));
+      : (isExecOrArch ? '8+ years (Architect/Principal inferred)' : (isSeniorTitle ? 'Senior inferred' : `Within ~${Math.ceil(candidateExp)} yrs / Unspecified`));
 
     return {
       experienceScore,
@@ -299,16 +319,19 @@ class MatchingEngine {
     };
   }
 
-  static evaluateRoleAlignment(title, text, targetRoles = [], isNonTech = false) {
+  static evaluateRoleAlignment(title, text, targetRoles = [], isNonTech = false, skills = []) {
     if (isNonTech) return 15;
 
     const tLower = (title || '').toLowerCase();
     const textLower = (text || '').toLowerCase();
-    const devKeywords = [
-      'angular', 'java', 'spring', 'full stack', 'fullstack', 
-      'frontend', 'front end', 'backend', 'back end', 'software engineer', 
-      'software developer', 'web developer', 'sde', 'programmer', 'microservices'
-    ];
+    const targetKeywords = (targetRoles || []).map(r => String(r).toLowerCase()).filter(Boolean);
+    const skillKeywords = (skills || []).map(s => String(s.name || '').toLowerCase().split(/[\/\,\s\(\)\+]+/)[0]).filter(t => t.length >= 2);
+    const devKeywords = Array.from(new Set([
+      ...targetKeywords,
+      ...skillKeywords,
+      'full stack', 'fullstack', 'frontend', 'front end', 'backend', 'back end',
+      'software engineer', 'software developer', 'web developer', 'sde', 'programmer', 'microservices', 'devops', 'data'
+    ]));
 
     let score = 50;
     for (const kw of devKeywords) {
@@ -318,7 +341,9 @@ class MatchingEngine {
       }
     }
 
-    if (tLower.includes('developer') || tLower.includes('engineer') || tLower.includes('programmer')) {
+    if (targetKeywords.some(tr => tLower.includes(tr) || tr.includes(tLower))) {
+      score += 15;
+    } else if (tLower.includes('developer') || tLower.includes('engineer') || tLower.includes('programmer') || tLower.includes('analyst')) {
       score += 15;
     }
 
@@ -329,25 +354,21 @@ class MatchingEngine {
     if (isNonTech) return 20;
 
     const tLower = (title || '').toLowerCase();
-    const isDevOrEngRole = /\b(?:software|developer|engineer|backend|back\s*end|full\s*stack|fullstack|frontend|sde|programmer)\b/i.test(tLower);
+    const isDevOrEngRole = /\b(?:software|developer|engineer|backend|back\s*end|full\s*stack|fullstack|frontend|sde|programmer|devops|analyst)\b/i.test(tLower);
 
-    const hasCore = matchedSkills.some(s => 
-      ['Java', 'Angular', 'Spring Boot', 'RESTful APIs & Microservices', 'PostgreSQL & SQL'].includes(s)
-    ) || isDevOrEngRole;
-
-    return hasCore ? 90 : 50;
+    return (matchedSkills.length > 0 || isDevOrEngRole) ? 90 : 50;
   }
 
-  static evaluateLocationAndWorkMode(location = '', text = '', candidateCity = 'Hyderabad', willingToRelocate = true) {
+  static evaluateLocationAndWorkMode(location = '', text = '', candidateCity = '', willingToRelocate = true, preferredLocations = []) {
     const locLower = `${location} ${text}`.toLowerCase();
-    const cityLower = (candidateCity || 'hyderabad').toLowerCase();
+    const cityLower = String(candidateCity || '').trim().toLowerCase();
 
-    if (locLower.includes(cityLower)) return 100; // Local match
+    if (cityLower && locLower.includes(cityLower)) return 100; // Local match
     if (locLower.includes('remote') || locLower.includes('hybrid')) return 95;
-    if (locLower.includes('bengaluru') || locLower.includes('bangalore') || locLower.includes('pune') || locLower.includes('chennai')) {
-      return willingToRelocate ? 85 : 55;
+    if (Array.isArray(preferredLocations) && preferredLocations.some(loc => loc && locLower.includes(String(loc).trim().toLowerCase()))) {
+      return 90;
     }
-    return 75;
+    return willingToRelocate ? 85 : 65;
   }
 
   static generateReasoning({
@@ -359,7 +380,7 @@ class MatchingEngine {
     missingRequiredSkills = [],
     seniorityDetected,
     isRecommended,
-    candidateExp = 3.0,
+    candidateExp = 2.0,
     isNonTech = false,
     isOverExperience = false,
     hasRelevantSkills = true
@@ -369,11 +390,11 @@ class MatchingEngine {
     }
 
     if (isOverExperience || experienceCategory === this.EXPERIENCE_CATEGORIES.BELOW_MANDATORY) {
-      return `Experience requirement (${experienceRange}) substantially exceeds candidate's ~${candidateExp} years limit (4+/5+ yrs). Skipped as per experience preferences.`;
+      return `Experience requirement (${experienceRange}) substantially exceeds candidate's ~${candidateExp} years profile. Skipped as per experience preferences.`;
     }
 
     if (!hasRelevantSkills || matchedSkills.length === 0) {
-      return `No matching core skills (Java, Spring Boot, Angular, Backend) detected in job description. Skipped.`;
+      return `No matching skills from candidate profile detected in job description. Skipped.`;
     }
 
     if (isRecommended) {

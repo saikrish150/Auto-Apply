@@ -13,36 +13,26 @@ class ProfileManager {
   }
 
   /**
-   * Verified baseline defaults per user specifications:
-   * - Total experience: ~2.7 years
-   * - Current company: Tech Mahindra
-   * - Current CTC: ₹3.8 LPA
-   * - Expected CTC: ₹10 LPA
-   * - Official notice period: 90 days
-   * - Negotiable notice period: 45-60 days (default 45 days)
-   * - Target roles: Angular Developer, Java Developer, Java Full Stack Developer
-   * - Relocation: acceptable (true)
-   * - Work mode: Office / Hybrid
+   * Neutral baseline defaults for new setups (no personal PII).
+   * Candidates populate their own data via config/profile.json or the Dashboard UI.
    */
   static get VERIFIED_BASELINE() {
     return {
-      totalYearsExperience: 2.7,
-      currentCompany: 'Tech Mahindra',
-      currentClient: 'GE Aerospace',
-      currentSalaryLPA: 3.8,
-      currentSalaryFormatted: '3.80 LPA',
-      expectedSalaryLPA: 10.0,
-      expectedSalaryFormatted: '10.00 LPA',
-      officialNoticePeriodDays: 90,
-      negotiableNoticePeriodDays: 45,
+      totalYearsExperience: 0,
+      currentCompany: '',
+      currentClient: '',
+      currentSalaryLPA: 0,
+      currentSalaryFormatted: '',
+      expectedSalaryLPA: 0,
+      expectedSalaryFormatted: '',
+      officialNoticePeriodDays: 30,
+      negotiableNoticePeriodDays: 30,
       willingToRelocate: true,
-      workModePreferences: ['Office', 'Hybrid'],
-      preferredCountry: 'India',
+      workModePreferences: ['Office', 'Hybrid', 'Remote'],
+      preferredCountry: '',
       targetRoles: [
-        'Angular Developer',
-        'Java Developer',
-        'Java Full Stack Developer',
-        'Frontend Developer',
+        'Software Developer',
+        'Software Engineer',
         'Full Stack Developer'
       ]
     };
@@ -66,7 +56,7 @@ class ProfileManager {
 
     // Parse numeric salary
     const parseSalary = (val, fallback) => {
-      if (typeof val === 'number') return val;
+      if (typeof val === 'number' && !isNaN(val)) return val;
       if (typeof val === 'string') {
         const match = val.match(/\d+(?:\.\d+)?/);
         if (match) return parseFloat(match[0]);
@@ -78,13 +68,18 @@ class ProfileManager {
     const expectedSal = parseSalary(career.expectedSalaryLPA, ProfileManager.VERIFIED_BASELINE.expectedSalaryLPA);
 
     // Official vs negotiable notice period
-    const officialNotice = parseInt(career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
-    const negotiableNotice = parseInt(career.negotiableNoticePeriodDays || 45, 10);
+    const officialNotice = career.officialNoticePeriodDays !== undefined
+      ? parseInt(career.officialNoticePeriodDays, 10)
+      : (career.noticePeriodDays !== undefined ? parseInt(career.noticePeriodDays, 10) : ProfileManager.VERIFIED_BASELINE.officialNoticePeriodDays);
+    const negotiableNotice = career.negotiableNoticePeriodDays !== undefined
+      ? parseInt(career.negotiableNoticePeriodDays, 10)
+      : officialNotice;
 
-    // Total years experience
+    // Total years experience (infer from max skill duration if omitted)
+    const maxSkillYears = skills.reduce((max, s) => Math.max(max, parseFloat(s?.years) || 0), 0);
     const totalExp = typeof career.totalYearsExperience === 'number'
       ? career.totalYearsExperience
-      : parseFloat(career.totalYearsExperience || ProfileManager.VERIFIED_BASELINE.totalYearsExperience);
+      : parseFloat(career.totalYearsExperience ?? (maxSkillYears > 0 ? maxSkillYears : ProfileManager.VERIFIED_BASELINE.totalYearsExperience));
 
     // Build verified skills map
     const verifiedSkillsMap = {};
@@ -99,6 +94,11 @@ class ProfileManager {
       }
     });
 
+    const fullName = String(personal.fullName || '').trim();
+    const nameParts = fullName ? fullName.split(/\s+/) : [];
+    const derivedFirstName = personal.firstName || (nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : (nameParts[0] || ''));
+    const derivedLastName = personal.lastName || (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+
     const canonicalProfile = {
       ...raw,
       canonicalVersion: raw.canonicalVersion || ProfileManager.CANONICAL_VERSION,
@@ -106,60 +106,60 @@ class ProfileManager {
       lastUpdated: raw.lastUpdated || new Date().toISOString(),
       personal: {
         ...personal,
-        fullName: personal.fullName || 'Sai Krishna G',
-        firstName: personal.firstName || 'Sai Krishna',
-        lastName: personal.lastName || 'G',
-        email: personal.email || 'gsaikrishna150@gmail.com',
-        phone: personal.phone || '+91 8688373517',
-        phoneCountryCode: personal.phoneCountryCode || 'India (+91)',
-        phoneDigits: personal.phoneDigits || '8688373517',
-        dateOfBirth: personal.dateOfBirth || '28/01/2002',
-        gender: personal.gender || 'Male',
-        maritalStatus: personal.maritalStatus || 'Single',
-        fatherName: personal.fatherName || 'Gaddula Ushanna',
-        nationality: personal.nationality || 'Indian',
-        hasPassport: personal.hasPassport !== false,
-        location: personal.location || 'Hyderabad, Telangana, India',
-        city: personal.city || 'Hyderabad',
-        state: personal.state || 'Telangana',
-        country: personal.country || 'India',
-        postalCode: personal.postalCode || '500032',
-        streetAddress: personal.streetAddress || 'Anjaiah nagar, Gachibowli, Hyderabad, Telangana',
-        address: personal.address || 'Anjaiah nagar, Gachibowli, Hyderabad, Telangana - 500032',
-        permanentAddress: personal.permanentAddress || '6-31, potti sri ramulu street, kothakota, wanaparthy district, telangana 509381',
-        linkedInUrl: personal.linkedInUrl || 'https://www.linkedin.com/in/saikrishnag150',
-        githubUrl: personal.githubUrl || 'https://github.com/saikrish150',
-        portfolioUrl: personal.portfolioUrl || 'https://gsaikrishna-portfolio.netlify.app/',
+        fullName,
+        firstName: derivedFirstName,
+        lastName: derivedLastName,
+        email: personal.email || '',
+        phone: personal.phone || '',
+        phoneCountryCode: personal.phoneCountryCode || '',
+        phoneDigits: personal.phoneDigits || String(personal.phone || '').replace(/\D/g, '').slice(-10),
+        dateOfBirth: personal.dateOfBirth || '',
+        gender: personal.gender || '',
+        maritalStatus: personal.maritalStatus || '',
+        fatherName: personal.fatherName || '',
+        nationality: personal.nationality || '',
+        hasPassport: personal.hasPassport === true,
+        location: personal.location || [personal.city, personal.state, personal.country].filter(Boolean).join(', '),
+        city: personal.city || '',
+        state: personal.state || '',
+        country: personal.country || '',
+        postalCode: personal.postalCode || '',
+        streetAddress: personal.streetAddress || '',
+        address: personal.address || '',
+        permanentAddress: personal.permanentAddress || '',
+        linkedInUrl: personal.linkedInUrl || '',
+        githubUrl: personal.githubUrl || '',
+        portfolioUrl: personal.portfolioUrl || '',
         resumePath: personal.resumePath || path.join(__dirname, '..', 'config', 'resume.pdf')
       },
       career: {
         ...career,
-        primaryRole: career.primaryRole || 'Full Stack Developer (Angular, Java, Spring Boot)',
+        primaryRole: career.primaryRole || 'Software Developer',
         targetRoles: Array.isArray(career.targetRoles) && career.targetRoles.length > 0
           ? career.targetRoles
           : ProfileManager.VERIFIED_BASELINE.targetRoles,
         totalYearsExperience: totalExp,
-        currentCompany: career.currentCompany || ProfileManager.VERIFIED_BASELINE.currentCompany,
-        currentClient: career.currentClient || ProfileManager.VERIFIED_BASELINE.currentClient,
-        currentDesignation: career.currentDesignation || 'Full Stack Developer',
+        currentCompany: career.currentCompany || '',
+        currentClient: career.currentClient || '',
+        currentDesignation: career.currentDesignation || career.primaryRole || 'Software Developer',
         // Separate and typed current vs expected CTC
         currentSalaryLPA: currentSal,
-        currentSalaryFormatted: `${currentSal.toFixed(2)} LPA`,
+        currentSalaryFormatted: career.currentSalaryFormatted || (currentSal ? `${currentSal.toFixed(2)} LPA` : ''),
         expectedSalaryLPA: expectedSal,
-        expectedSalaryFormatted: `${expectedSal.toFixed(2)} LPA`,
+        expectedSalaryFormatted: career.expectedSalaryFormatted || (expectedSal ? `${expectedSal.toFixed(2)} LPA` : ''),
         // Separate official vs negotiable notice
         officialNoticePeriodDays: officialNotice,
         negotiableNoticePeriodDays: negotiableNotice,
-        noticePeriodDays: officialNotice, // Backwards compatibility
-        noticePeriodDescription: `${officialNotice} days official (${negotiableNotice} days negotiable)`,
+        noticePeriodDays: career.noticePeriodDays !== undefined ? parseInt(career.noticePeriodDays, 10) : officialNotice,
+        noticePeriodDescription: career.noticePeriodDescription || `${officialNotice} days official (${negotiableNotice} days negotiable)`,
         willingToRelocate: career.willingToRelocate !== false,
         workModePreferences: Array.isArray(career.workModePreferences)
           ? career.workModePreferences
           : ProfileManager.VERIFIED_BASELINE.workModePreferences,
         needsVisaSponsorship: career.needsVisaSponsorship === true,
-        workAuthorization: career.workAuthorization || 'Indian Citizen / Authorized to work without restriction in India',
-        shiftPreference: career.shiftPreference || 'Day / Flexible / General',
-        offersInHand: career.offersInHand || 'None (Actively interviewing)'
+        workAuthorization: career.workAuthorization || '',
+        shiftPreference: career.shiftPreference || 'Flexible / Day',
+        offersInHand: career.offersInHand || 'None'
       },
       skills,
       verifiedSkillsMap,
@@ -167,33 +167,20 @@ class ProfileManager {
       projects,
       education: {
         ...education,
-        degree: education.degree || 'B.Tech in Electronics and Communication Engineering',
-        institution: education.institution || 'SRM Institute of Science and Technology, Ramapuram Campus',
-        graduationYear: education.graduationYear || 2023,
-        cgpa: education.cgpa || '8.9 / 10',
-        percentage: education.percentage || '85%',
-        backlogs: education.backlogs !== undefined ? education.backlogs : 0,
-        ssc: education.ssc || {
-          school: 'Montessori High School, Alampur',
-          board: 'SSC',
-          year: 2017,
-          percentage: '77%'
-        },
-        intermediate: education.intermediate || {
-          college: 'Narayana Junior College, Hyderabad',
-          board: 'Telangana State Board (TSBIE)',
-          stream: 'MPC',
-          year: 2019,
-          percentage: '94%'
-        }
+        degree: education.degree || '',
+        institution: education.institution || '',
+        graduationYear: education.graduationYear || '',
+        cgpa: education.cgpa || '',
+        percentage: education.percentage || '',
+        backlogs: education.backlogs !== undefined ? education.backlogs : 0
       },
       achievements,
       certifications,
       screeningQA,
       verificationStatus: {
-        experienceVerified: true,
-        noticePeriodVerified: true,
-        ctcVerified: true,
+        experienceVerified: career.totalYearsExperience !== undefined,
+        noticePeriodVerified: officialNotice !== undefined,
+        ctcVerified: expectedSal > 0,
         legalAuthVerified: true,
         conflicts: ProfileManager.detectConflicts(raw)
       }
@@ -203,27 +190,33 @@ class ProfileManager {
   }
 
   /**
-   * Detects conflicts between existing raw settings and verified facts
+   * Detects structural conflicts within the user's own profile fields
    */
   static detectConflicts(rawProfile = {}) {
     const conflicts = [];
     const career = rawProfile.career || {};
 
-    if (career.noticePeriodDays && career.noticePeriodDays !== 90) {
+    if (
+      career.noticePeriodDays !== undefined &&
+      career.officialNoticePeriodDays !== undefined &&
+      parseInt(career.noticePeriodDays, 10) !== parseInt(career.officialNoticePeriodDays, 10)
+    ) {
       conflicts.push({
         field: 'noticePeriodDays',
         foundValue: career.noticePeriodDays,
-        verifiedValue: 90,
-        message: `Notice period in settings (${career.noticePeriodDays} days) differs from official 90 days. Marked as 90 days official, 45 days negotiable.`
+        verifiedValue: career.officialNoticePeriodDays,
+        message: `noticePeriodDays (${career.noticePeriodDays}) differs from officialNoticePeriodDays (${career.officialNoticePeriodDays}).`
       });
     }
 
-    if (career.currentSalaryLPA && typeof career.currentSalaryLPA === 'string' && career.currentSalaryLPA.includes('4.10')) {
+    const cur = parseFloat(career.currentSalaryLPA);
+    const exp = parseFloat(career.expectedSalaryLPA);
+    if (!isNaN(cur) && !isNaN(exp) && exp > 0 && cur > exp) {
       conflicts.push({
-        field: 'currentSalaryLPA',
-        foundValue: career.currentSalaryLPA,
-        verifiedValue: '3.80 LPA',
-        message: 'Current salary differs between 4.10 LPA and verified 3.80 LPA baseline.'
+        field: 'expectedSalaryLPA',
+        foundValue: career.expectedSalaryLPA,
+        verifiedValue: career.currentSalaryLPA,
+        message: `Expected CTC (${exp} LPA) is lower than Current CTC (${cur} LPA).`
       });
     }
 
@@ -265,6 +258,30 @@ class ProfileManager {
       valid: errors.length === 0,
       errors
     };
+  }
+
+  /**
+   * Resolves candidate resume PDF dynamically from config/resume.pdf, profile.personal.resumePath,
+   * or any .pdf file dropped into config/.
+   */
+  static resolveResumePath(profile = null) {
+    const configDir = path.join(__dirname, '..', 'config');
+    const candidates = [
+      path.join(configDir, 'resume.pdf'),
+      profile?.personal?.resumePath
+    ];
+    for (const c of candidates) {
+      if (c && fs.existsSync(c)) return c;
+    }
+    try {
+      if (fs.existsSync(configDir)) {
+        const pdfs = fs.readdirSync(configDir).filter(f => f.toLowerCase().endsWith('.pdf'));
+        if (pdfs.length > 0) {
+          return path.join(configDir, pdfs[0]);
+        }
+      }
+    } catch (e) {}
+    return null;
   }
 }
 

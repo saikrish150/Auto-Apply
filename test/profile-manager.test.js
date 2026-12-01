@@ -6,12 +6,12 @@ test('ProfileManager - Canonical Candidate Profile Normalization & Validation', 
   await t.test('Normalizes raw profile with verified baseline defaults', () => {
     const raw = {
       personal: {
-        fullName: 'Sai Krishna G',
-        email: 'gsaikrishna150@gmail.com'
+        fullName: 'Alex Rivera',
+        email: 'alex.rivera@example.com'
       },
       career: {
         totalYearsExperience: 2.7,
-        currentCompany: 'Tech Mahindra',
+        currentCompany: 'Example Corp',
         currentSalaryLPA: 3.8,
         expectedSalaryLPA: 10.0,
         officialNoticePeriodDays: 90,
@@ -25,10 +25,10 @@ test('ProfileManager - Canonical Candidate Profile Normalization & Validation', 
 
     const canonical = ProfileManager.normalizeProfile(raw);
 
-    assert.equal(canonical.personal.fullName, 'Sai Krishna G');
-    assert.equal(canonical.personal.email, 'gsaikrishna150@gmail.com');
+    assert.equal(canonical.personal.fullName, 'Alex Rivera');
+    assert.equal(canonical.personal.email, 'alex.rivera@example.com');
     assert.equal(canonical.career.totalYearsExperience, 2.7);
-    assert.equal(canonical.career.currentCompany, 'Tech Mahindra');
+    assert.equal(canonical.career.currentCompany, 'Example Corp');
     assert.equal(canonical.career.currentSalaryLPA, 3.8);
     assert.equal(canonical.career.expectedSalaryLPA, 10.0);
     assert.equal(canonical.career.officialNoticePeriodDays, 90);
@@ -67,17 +67,19 @@ test('ProfileManager - Canonical Candidate Profile Normalization & Validation', 
     assert.equal(canonical.career.expectedSalaryFormatted, '10.00 LPA');
   });
 
-  await t.test('Detects conflicts when notice period deviates from 90 days baseline', () => {
+  await t.test('Detects structural conflicts within profile fields', () => {
     const raw = {
       career: {
         noticePeriodDays: 30,
-        currentSalaryLPA: '4.10 LPA'
+        officialNoticePeriodDays: 90,
+        currentSalaryLPA: 12,
+        expectedSalaryLPA: 8
       }
     };
     const conflicts = ProfileManager.detectConflicts(raw);
     assert.ok(conflicts.length >= 2);
     assert.ok(conflicts.some(c => c.field === 'noticePeriodDays'));
-    assert.ok(conflicts.some(c => c.field === 'currentSalaryLPA'));
+    assert.ok(conflicts.some(c => c.field === 'expectedSalaryLPA'));
   });
 
   await t.test('Validates API payload correctly', () => {
@@ -90,7 +92,7 @@ test('ProfileManager - Canonical Candidate Profile Normalization & Validation', 
     assert.ok(result.errors.length >= 3);
 
     const validProfile = {
-      personal: { fullName: 'Sai Krishna', email: 'sai@example.com' },
+      personal: { fullName: 'Alex Rivera', email: 'alex@example.com' },
       career: { totalYearsExperience: 2.7, officialNoticePeriodDays: 90, currentSalaryLPA: 3.8 }
     };
     const validResult = ProfileManager.validateProfile(validProfile);

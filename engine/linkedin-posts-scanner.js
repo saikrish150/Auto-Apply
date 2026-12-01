@@ -12,7 +12,10 @@ class LinkedInPostsScanner extends EventEmitter {
     this.recruiterEmails = recruiterEmailsService || (dataStore ? dataStore.recruiterEmails : null);
     this.shouldStop = false;
     this.scannedPostKeys = new Set();
-    this.candidateExp = 3.0; // Sai Krishna G baseline experience
+    const rawExp = aiAgent?.profile?.career?.totalYearsExperience;
+    this.candidateExp = (rawExp !== undefined && rawExp !== null && !isNaN(parseFloat(rawExp)))
+      ? parseFloat(rawExp)
+      : 3.0;
   }
 
   stop() {
@@ -31,12 +34,18 @@ class LinkedInPostsScanner extends EventEmitter {
    * Generates targeted LinkedIn post search queries for candidate's skill sets
    */
   getTargetQueries() {
-    const defaultQueries = [
-      'hiring angular email',
-      'hiring java email',
-      'hiring "full stack" email',
-      'hiring "spring boot" email'
-    ];
+    const profileSkills = Array.isArray(this.ai?.profile?.skills)
+      ? this.ai.profile.skills.slice(0, 4).map(s => s.name).filter(Boolean)
+      : [];
+
+    const defaultQueries = profileSkills.length > 0
+      ? profileSkills.map(s => `hiring "${s.split(/[\/,]/)[0].trim().toLowerCase()}" email`)
+      : [
+          'hiring angular email',
+          'hiring java email',
+          'hiring "full stack" email',
+          'hiring "spring boot" email'
+        ];
 
     // If candidate has specific keywords configured in settings, incorporate them
     if (this.settings.search?.keywords) {
@@ -47,15 +56,12 @@ class LinkedInPostsScanner extends EventEmitter {
 
       const customQueries = [];
       for (const kw of customKws) {
-        if (/angular/i.test(kw)) customQueries.push('hiring "angular" email');
-        else if (/java/i.test(kw)) customQueries.push('hiring "java" email');
-        else if (/full\s*stack/i.test(kw)) customQueries.push('hiring "full stack" email');
-        else if (/spring/i.test(kw)) customQueries.push('hiring "spring boot" email');
-        else customQueries.push(`hiring "${kw}" email`);
+        const cleanKw = kw.replace(/\s+(?:developer|engineer|programmer)$/i, '').trim().toLowerCase();
+        if (cleanKw) customQueries.push(`hiring "${cleanKw}" email`);
+        else customQueries.push(`hiring "${kw.toLowerCase()}" email`);
       }
 
       if (customQueries.length > 0) {
-        // Return deduplicated list prioritizing custom keywords then defaults
         return Array.from(new Set([...customQueries, ...defaultQueries])).slice(0, 5);
       }
     }
@@ -144,22 +150,24 @@ class LinkedInPostsScanner extends EventEmitter {
   }
 
   /**
-   * Verifies if post is relevant to Angular / Java / Full Stack technical competencies
+   * Verifies if post is relevant to candidate's profile technical competencies
    */
   isSkillMatch(text = '', headline = '') {
     const combined = `${headline} ${text}`.toLowerCase();
-    
-    // Core technical keywords
-    const requiredKeywords = [
-      'angular',
-      'java',
-      'spring',
-      'full stack',
-      'fullstack',
-      'backend',
-      'typescript',
-      'microservices'
-    ];
+
+    const profileSkills = Array.isArray(this.ai?.profile?.skills)
+      ? this.ai.profile.skills.flatMap(s => String(s.name || '').toLowerCase().split(/[\/\,\s\(\)]+/)).filter(t => t.length >= 2)
+      : [];
+    const settingKws = String(this.settings?.search?.keywords || '')
+      .toLowerCase()
+      .split(/[\s,\/]+/)
+      .map(t => t.trim())
+      .filter(t => t.length >= 3 && !['developer', 'engineer', 'and', 'the', 'for'].includes(t));
+
+    const dynamicKeywords = Array.from(new Set([...profileSkills, ...settingKws]));
+    const requiredKeywords = dynamicKeywords.length > 0
+      ? dynamicKeywords
+      : ['angular', 'java', 'spring', 'full stack', 'fullstack', 'backend', 'typescript', 'microservices'];
 
     const hasSkill = requiredKeywords.some(kw => combined.includes(kw));
     if (!hasSkill) return false;
@@ -188,12 +196,12 @@ class LinkedInPostsScanner extends EventEmitter {
   }
 
   /**
-   * Evaluates experience requirement compatibility against candidate's ~3 years baseline
+   * Evaluates experience requirement compatibility against candidate's profile experience
    */
   isExperienceCompatible(text = '', title = '') {
     const isExecOrArch = /\b(?:architect|principal|staff|director|vp|head)\b/i.test(title) ||
                          /\b(?:architect|principal|staff|director|vp|head)\b/i.test(text);
-    if (isExecOrArch) {
+    if (isExecOrArch && this.candidateExp < 7) {
       return {
         compatible: false,
         reason: 'Architect / Executive seniority mismatch',
@@ -202,13 +210,13 @@ class LinkedInPostsScanner extends EventEmitter {
       };
     }
 
-    const evalResult = MatchingEngine.evaluateExperience(title, text, this.candidateExp);
+    const evalResult = MatchingEngine.evaluateExperience(title, text, this.candidateExp, this.ai?.profile?.career?.targetRoles || []);
 
-    // Reject if minimum experience strictly exceeds candidate's ~3 years (e.g. 4+, 5+, 6+, 8+ years)
-    if (evalResult.minYears !== null && evalResult.minYears >= 4.0) {
+    // Reject if minimum experience strictly exceeds candidate's experience window
+    if (evalResult.minYears !== null && evalResult.minYears > (this.candidateExp + 0.9)) {
       return {
         compatible: false,
-        reason: `Requires ${evalResult.rangeStr} (candidate has ~3 years)`,
+        reason: `Requires ${evalResult.rangeStr} (candidate has ~${this.candidateExp} years)`,
         rangeStr: evalResult.rangeStr,
         minYears: evalResult.minYears
       };

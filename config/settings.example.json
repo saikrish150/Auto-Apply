@@ -6,45 +6,46 @@
     "instahyre": true
   },
   "search": {
-    "keywords": "Full Stack Developer, Java Spring Boot Developer, Angular Developer",
+    "keywords": "Full Stack Developer, Backend Developer, Frontend Developer",
     "scenarios": [
-      "Angular Developer",
-      "Java Developer",
-      "Angular Java Developer",
       "Full Stack Developer",
-      "Java Spring Boot Developer",
-      "Full Stack Java Developer"
+      "Backend Developer",
+      "Frontend Developer",
+      "Software Engineer"
     ],
-    "locations": "Hyderabad, Bengaluru, Remote",
+    "locations": "Bengaluru, Hyderabad, Remote",
     "experienceLevel": "Mid-Senior level (1-4 years)",
     "datePosted": "past_24h"
   },
   "automation": {
     "mode": "auto",
-    "simulationMode": false,
+    "speedMode": "fast",
+    "simulationMode": true,
     "reviewBeforeSubmit": false,
-    "autoSubmitCareerSites": true,
+    "autoSubmitCareerSites": false,
     "closeCareerTabAfterSubmit": true,
     "minMatchScore": 65,
-    "maxApplicationsPerSession": 100,
-    "maxPagesPerScenario": 6,
-    "humanDelayMinMs": 1800,
-    "humanDelayMaxMs": 3500,
+    "maxApplicationsPerSession": 25,
+    "maxPagesPerScenario": 3,
+    "humanDelayMinMs": 1200,
+    "humanDelayMaxMs": 2400,
     "skipAlreadyApplied": true,
-    "requireResumeUpload": false,
-    "scanLinkedInPosts": true
+    "shortlistNonEasyApplyJobs": false,
+    "requireResumeUpload": false
   },
   "chrome": {
     "port": 9222,
     "host": "127.0.0.1",
-    "executablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "userDataDir": "C:\\Users\\91868\\AppData\\Local\\Google\\Chrome\\User Data"
+    "executablePath": "",
+    "userDataDir": ""
   },
   "ai": {
-    "provider": "gemini",
-    "model": "gemini-2.5-flash",
-    "apiKey": "YOUR_GEMINI_API_KEY_HERE",
+    "provider": "auto",
+    "model": "gemini-3.5-flash",
+    "groqApiKey": "",
+    "groqModel": "openai/gpt-oss-120b",
+    "apiKey": "",
     "apiKeys": [],
-    "customInstructions": "Answer screening questions honestly from the candidate profile. Use local pattern matching for known answers (CTC, notice period, experience years). Escalate complex/unknown questions to Gemini AI."
+    "customInstructions": "Answer screening questions honestly from the candidate profile and knowledge base. Use local rule matching for known fields and escalate unknown questions to AI."
   }
 }

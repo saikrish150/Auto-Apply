@@ -87,6 +87,18 @@ class ScreeningClassifier {
   }
 
   /**
+   * Formats a DD/MM/YYYY date string for the target HTML input type.
+   */
+  static formatDateForInput(dateStr, inputType = 'text') {
+    const raw = String(dateStr || '').trim();
+    if (inputType === 'date' && /^\d{2}\/\d{2}\/\d{4}$/.test(raw)) {
+      const [dd, mm, yyyy] = raw.split('/');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    return raw;
+  }
+
+  /**
    * Normalizes question text for robust semantic matching
    */
   static normalize(text) {
@@ -436,88 +448,104 @@ class ScreeningClassifier {
 
     switch (intent) {
       case this.INTENTS.EMAIL:
-        proposedAnswer = personal.email || 'gsaikrishna150@gmail.com';
+        proposedAnswer = personal.email || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.email';
         break;
 
       case this.INTENTS.RESIDENTIAL_ADDRESS:
       case this.INTENTS.STREET_ADDRESS:
-        proposedAnswer = personal.streetAddress || personal.address || 'Flat 402, High-Tech Residency, Madhapur, Hyderabad, Telangana - 500081';
+        proposedAnswer = personal.streetAddress || personal.address || [personal.city, personal.state, personal.country].filter(Boolean).join(', ');
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.streetAddress';
         break;
 
       case this.INTENTS.CITY:
-        proposedAnswer = personal.city || 'Hyderabad';
+        proposedAnswer = personal.city || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.city';
         break;
 
       case this.INTENTS.STATE:
-        proposedAnswer = personal.state || 'Telangana';
+        proposedAnswer = personal.state || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.state';
         break;
 
       case this.INTENTS.COUNTRY:
-        proposedAnswer = personal.country || 'India';
+        proposedAnswer = personal.country || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.country';
         break;
 
       case this.INTENTS.POSTAL_CODE:
-        proposedAnswer = personal.postalCode || '500081';
+        proposedAnswer = personal.postalCode || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.postalCode';
         break;
 
       case this.INTENTS.PHONE_NUMBER:
-        proposedAnswer = personal.phoneDigits || '8688373517';
+        proposedAnswer = personal.phoneDigits || String(personal.phone || '').replace(/\D/g, '').slice(-10);
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.phoneDigits';
         break;
 
       case this.INTENTS.PHONE_COUNTRY_CODE:
-        proposedAnswer = personal.phoneCountryCode || 'India (+91)';
+        proposedAnswer = personal.phoneCountryCode || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.phoneCountryCode';
         break;
 
       case this.INTENTS.LINKEDIN_URL:
-        proposedAnswer = personal.linkedInUrl || 'https://www.linkedin.com/in/saikrishnag150';
+        proposedAnswer = personal.linkedInUrl || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.linkedInUrl';
         break;
 
       case this.INTENTS.PORTFOLIO_URL:
-        proposedAnswer = personal.portfolioUrl || 'https://indianmetroguide.in';
+        proposedAnswer = personal.portfolioUrl || personal.githubUrl || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.portfolioUrl';
         break;
 
       case this.INTENTS.GITHUB_URL:
-        proposedAnswer = personal.githubUrl || 'https://github.com/saikrish150';
+        proposedAnswer = personal.githubUrl || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.githubUrl';
         break;
 
       case this.INTENTS.DATE_OF_BIRTH:
-        proposedAnswer = personal.dateOfBirth || '28/01/2002';
+        proposedAnswer = personal.dateOfBirth || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.dateOfBirth';
         break;
 
       case this.INTENTS.GENDER:
-        proposedAnswer = personal.gender || 'Male';
+        proposedAnswer = personal.gender || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.gender';
         break;
 
       case this.INTENTS.MARITAL_STATUS:
-        proposedAnswer = personal.maritalStatus || 'Single';
+        proposedAnswer = personal.maritalStatus || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.maritalStatus';
         break;
 
       case this.INTENTS.FATHER_NAME:
-        proposedAnswer = personal.fatherName || 'Gaddula Ushanna';
+        proposedAnswer = personal.fatherName || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.fatherName';
         break;
 
       case this.INTENTS.PERMANENT_ADDRESS:
-        proposedAnswer = personal.permanentAddress || '6-31, potti sri ramulu street, kothakota, wanaparthy district, telangana 509381';
+        proposedAnswer = personal.permanentAddress || personal.address || '';
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.permanentAddress';
         break;
 
       case this.INTENTS.PASSPORT:
-        proposedAnswer = 'Yes';
+        proposedAnswer = personal.hasPassport === false ? 'No' : 'Yes';
         sourceField = 'personal.hasPassport';
         break;
 
@@ -525,14 +553,16 @@ class ScreeningClassifier {
         const sub = (params.norm || '').toLowerCase();
         const ssc = (education && education.ssc) || {};
         if (sub.includes('board')) {
-          proposedAnswer = ssc.board || 'SSC';
+          proposedAnswer = ssc.board || '';
         } else if (sub.includes('school')) {
-          proposedAnswer = ssc.school || 'Montessori High School, Alampur';
+          proposedAnswer = ssc.school || '';
         } else if (sub.includes('year') || sub.includes('passing')) {
-          proposedAnswer = String(ssc.year || '2017');
+          proposedAnswer = ssc.year ? String(ssc.year) : '';
         } else {
-          proposedAnswer = inputType === 'number' ? '77' : (ssc.percentage || '77%');
+          const pct = String(ssc.percentage || '').replace(/[^\d.]/g, '');
+          proposedAnswer = inputType === 'number' ? pct : (ssc.percentage || '');
         }
+        requiresReview = !proposedAnswer;
         sourceField = 'education.ssc';
         break;
       }
@@ -541,22 +571,24 @@ class ScreeningClassifier {
         const sub = (params.norm || '').toLowerCase();
         const inter = (education && education.intermediate) || {};
         if (sub.includes('board')) {
-          proposedAnswer = inter.board || 'Telangana State Board (TSBIE)';
+          proposedAnswer = inter.board || '';
         } else if (sub.includes('college')) {
-          proposedAnswer = inter.college || 'Narayana Junior College, Hyderabad';
+          proposedAnswer = inter.college || '';
         } else if (sub.includes('stream') || sub.includes('branch')) {
-          proposedAnswer = inter.stream || 'MPC';
+          proposedAnswer = inter.stream || '';
         } else if (sub.includes('year') || sub.includes('passing')) {
-          proposedAnswer = String(inter.year || '2019');
+          proposedAnswer = inter.year ? String(inter.year) : '';
         } else {
-          proposedAnswer = inputType === 'number' ? '94' : (inter.percentage || '94%');
+          const pct = String(inter.percentage || '').replace(/[^\d.]/g, '');
+          proposedAnswer = inputType === 'number' ? pct : (inter.percentage || '');
         }
+        requiresReview = !proposedAnswer;
         sourceField = 'education.intermediate';
         break;
       }
 
       case this.INTENTS.ACADEMIC_BACKLOGS:
-        proposedAnswer = inputType === 'number' ? '0' : 'No';
+        proposedAnswer = inputType === 'number' ? String(education.backlogs ?? 0) : ((education.backlogs || 0) > 0 ? 'Yes' : 'No');
         sourceField = 'education.backlogs';
         break;
 
@@ -564,14 +596,17 @@ class ScreeningClassifier {
         const edu = profile.education || {};
         const fullDegree = edu.degree || "Bachelor's Degree";
         if (options && options.length > 0) {
-          const matchBtech = options.find(o => /bachelor|b\.?tech|\bb\.?e\b|undergraduate|graduation|college/i.test(o));
-          if (matchBtech) {
-            proposedAnswer = matchBtech;
+          const matchDeg = options.find(o => {
+            const ol = o.toLowerCase();
+            return fullDegree && (ol.includes(fullDegree.toLowerCase()) || (/b\.?tech|bachelor|undergraduate|graduation/i.test(fullDegree) && /bachelor|b\.?tech|\bb\.?e\b|undergraduate|graduation|college/i.test(ol)) || (/master|m\.?tech|m\.?s\b|post/i.test(fullDegree) && /master|m\.?tech|\bm\.?s\b|post/i.test(ol)));
+          });
+          if (matchDeg) {
+            proposedAnswer = matchDeg;
             sourceField = 'education.degree';
             break;
           }
           const matchUG = options.find(o => /^ug\b|under\s*grad/i.test(o));
-          if (matchUG) {
+          if (matchUG && !/master|m\.?tech|mba|phd/i.test(fullDegree)) {
             proposedAnswer = matchUG;
             sourceField = 'education.degree';
             break;
@@ -584,9 +619,9 @@ class ScreeningClassifier {
 
       case this.INTENTS.FIELD_OF_STUDY: {
         const edu = profile.education || {};
-        const fos = edu.fieldOfStudy || edu.stream || 'Computer Science and Engineering';
-        if (options && options.length > 0) {
-          const cOpt = options.find(o => /computer|information|engineering|electronics|technology/i.test(o));
+        const fos = edu.fieldOfStudy || edu.stream || '';
+        if (options && options.length > 0 && fos) {
+          const cOpt = options.find(o => o.toLowerCase().includes(fos.toLowerCase()) || /computer|information|engineering|electronics|technology/i.test(o));
           if (cOpt) {
             proposedAnswer = cOpt;
             sourceField = 'education.fieldOfStudy';
@@ -594,36 +629,44 @@ class ScreeningClassifier {
           }
         }
         proposedAnswer = fos;
+        requiresReview = !proposedAnswer;
         sourceField = 'education.fieldOfStudy';
         break;
       }
 
       case this.INTENTS.GRADUATION_YEAR: {
         const edu = profile.education || {};
-        const gradYear = edu.graduationYear || 2023;
-        proposedAnswer = String(gradYear);
+        proposedAnswer = edu.graduationYear ? String(edu.graduationYear) : '';
+        requiresReview = !proposedAnswer;
         sourceField = 'education.graduationYear';
         break;
       }
 
       case this.INTENTS.PF_ACCOUNT:
-        proposedAnswer = 'No';
+        proposedAnswer = career.hasPfAccount !== undefined ? (career.hasPfAccount ? 'Yes' : 'No') : 'No';
         sourceField = 'career.pfAccount';
         break;
 
-      case this.INTENTS.TOTAL_EXPERIENCE:
-        const totalVal = career.totalYearsExperience !== undefined ? career.totalYearsExperience : 3.0;
-        proposedAnswer = inputType === 'number' ? String(Math.round(totalVal) || 3) : (totalVal % 1 === 0 ? String(totalVal) : totalVal.toFixed(1));
+      case this.INTENTS.TOTAL_EXPERIENCE: {
+        const totalVal = career.totalYearsExperience !== undefined ? career.totalYearsExperience : 0;
+        proposedAnswer = inputType === 'number' ? String(Math.round(totalVal)) : (totalVal % 1 === 0 ? String(totalVal) : Number(totalVal).toFixed(1));
         sourceField = 'career.totalYearsExperience';
         break;
+      }
 
       case this.INTENTS.AI_EXPERIENCE: {
+        const aiExp = career.aiExperience || {};
+        const aiYears = aiExp.years !== undefined ? aiExp.years : 0;
+        const hasAiSkill = skills.some(s => /\b(?:ai|llm|copilot|chatgpt|claude|gemini|generative|vibe)\b/i.test(s.name || ''));
+        const effYears = aiYears || (hasAiSkill ? (career.totalYearsExperience || 1) : 0);
         if (inputType === 'number') {
-          proposedAnswer = '3';
+          proposedAnswer = String(effYears);
         } else if (inputType === 'radio' || inputType === 'select') {
-          proposedAnswer = '3';
+          proposedAnswer = effYears > 0 ? (options.some(o => /\d/.test(o)) ? String(effYears) : 'Yes') : 'No';
         } else {
-          proposedAnswer = '3 years of day-to-day hands-on experience using Google Antigravity, GitHub Copilot, ChatGPT, Claude, Gemini, and autonomous AI agents for vibe coding, rapid full-stack prototyping, microservices, and workflow automation.';
+          proposedAnswer = aiExp.description || (effYears > 0
+            ? `${effYears} years of hands-on experience using AI tools and coding assistants in software engineering.`
+            : 'No direct commercial experience yet, familiar with core concepts.');
         }
         sourceField = 'career.aiExperience';
         break;
@@ -634,17 +677,7 @@ class ScreeningClassifier {
         const cleanTech = targetTech.replace(/(?:framework|frameworks|database|databases|technology|technologies|tools|tool|language|languages|development|developer|library|libraries|stack)$/i, '').trim();
         let matched = null;
 
-        // Check AI / Vibe Coding / AI Agents experience (Candidate has 3 years of daily hands-on experience)
-        const isAiOrVibe = /(?:vibe|vibecoding|whitecoding|aicoding|codingwithai|genai|generativeai|aiagents?|agentic|copilot|githubcopilot|chatgpt|claude|gemini|antigravity|promptengineering|llm)/i.test(targetTech) ||
-                           /(?:vibe|vibecoding|whitecoding|aicoding|codingwithai|genai|generativeai|aiagents?|agentic|copilot|githubcopilot|chatgpt|claude|gemini|antigravity|promptengineering|llm)/i.test(cleanTech) ||
-                           /^ai(?:tools?|agents?|coding|dev)?$/i.test(targetTech);
-        if (isAiOrVibe) {
-          proposedAnswer = '3';
-          sourceField = 'career.aiExperience';
-          break;
-        }
-
-        // Check if candidate explicitly has zero experience in this skill
+        // Check if candidate explicitly has zero experience in this skill FIRST
         const zeroSkills = (career.zeroExperienceSkills || []).map(z => z.toLowerCase().replace(/[^a-z0-9]/g, ''));
         if (zeroSkills.includes(targetTech) || (cleanTech.length >= 2 && zeroSkills.includes(cleanTech))) {
           proposedAnswer = '0';
@@ -652,12 +685,22 @@ class ScreeningClassifier {
           break;
         }
 
+        // Check AI / Vibe Coding experience only if configured in candidate's profile
+        const isAiOrVibe = /(?:vibe|vibecoding|whitecoding|aicoding|codingwithai|genai|generativeai|aiagents?|agentic|copilot|githubcopilot|chatgpt|claude|gemini|antigravity|promptengineering|llm)/i.test(targetTech) ||
+                           /(?:vibe|vibecoding|whitecoding|aicoding|codingwithai|genai|generativeai|aiagents?|agentic|copilot|githubcopilot|chatgpt|claude|gemini|antigravity|promptengineering|llm)/i.test(cleanTech) ||
+                           /^ai(?:tools?|agents?|coding|dev)?$/i.test(targetTech);
+        if (isAiOrVibe && career.aiExperience?.years !== undefined) {
+          proposedAnswer = String(career.aiExperience.years);
+          sourceField = 'career.aiExperience';
+          break;
+        }
+
         // Check generic role experience (backend, frontend, fullstack)
         if (cleanTech === 'backend' || targetTech === 'backenddevelopment' || targetTech === 'backend' ||
             cleanTech === 'frontend' || targetTech === 'frontenddevelopment' || targetTech === 'frontend' ||
             cleanTech === 'fullstack' || targetTech === 'fullstackdevelopment') {
-          const totExp = career.totalYearsExperience !== undefined ? career.totalYearsExperience : 3;
-          proposedAnswer = inputType === 'number' ? String(totExp) : (totExp % 1 === 0 ? String(totExp) : totExp.toFixed(1));
+          const totExp = career.totalYearsExperience !== undefined ? career.totalYearsExperience : 0;
+          proposedAnswer = inputType === 'number' ? String(totExp) : (totExp % 1 === 0 ? String(totExp) : Number(totExp).toFixed(1));
           sourceField = 'career.totalYearsExperience';
           break;
         }
@@ -690,8 +733,11 @@ class ScreeningClassifier {
       }
 
       case this.INTENTS.CURRENT_CTC: {
-        const curLPA = typeof career.currentSalaryLPA === 'number' ? career.currentSalaryLPA : 3.8;
-        if (params && params.isINR) {
+        const curLPA = parseFloat(career.currentSalaryLPA);
+        if (isNaN(curLPA)) {
+          proposedAnswer = '';
+          requiresReview = true;
+        } else if (params && params.isINR) {
           proposedAnswer = String(Math.round(curLPA * 100000));
         } else if (inputType === 'number') {
           proposedAnswer = String(curLPA);
@@ -703,9 +749,12 @@ class ScreeningClassifier {
       }
 
       case this.INTENTS.EXPECTED_CTC: {
-        const expLPA = typeof career.expectedSalaryLPA === 'number' ? career.expectedSalaryLPA : 10.0;
+        const expLPA = parseFloat(career.expectedSalaryLPA);
         const rawQ = (params?.raw || '').toLowerCase();
-        if ((params && params.isINR) || rawQ.includes('local currency') || rawQ.includes('do not enter zero')) {
+        if (isNaN(expLPA)) {
+          proposedAnswer = '';
+          requiresReview = true;
+        } else if ((params && params.isINR) || rawQ.includes('local currency') || rawQ.includes('do not enter zero')) {
           proposedAnswer = String(Math.round(expLPA * 100000));
         } else if (inputType === 'number') {
           proposedAnswer = String(expLPA);
@@ -717,46 +766,57 @@ class ScreeningClassifier {
       }
 
       case this.INTENTS.OFFICIAL_NOTICE_PERIOD:
-        proposedAnswer = String(career.officialNoticePeriodDays || career.noticePeriodDays || 30);
+        proposedAnswer = String(career.officialNoticePeriodDays ?? career.noticePeriodDays ?? 30);
         sourceField = 'career.officialNoticePeriodDays';
         break;
 
       case this.INTENTS.NEGOTIABLE_NOTICE_PERIOD:
-        proposedAnswer = String(career.negotiableNoticePeriodDays || 30);
+        proposedAnswer = String(career.negotiableNoticePeriodDays ?? career.noticePeriodDays ?? 30);
         sourceField = 'career.negotiableNoticePeriodDays';
         break;
 
-      case this.INTENTS.EARLIEST_JOINING_DATE:
+      case this.INTENTS.EARLIEST_JOINING_DATE: {
+        const noticeDays = Number(career.negotiableNoticePeriodDays ?? career.officialNoticePeriodDays ?? career.noticePeriodDays ?? 30);
         if (inputType === 'number') {
-          proposedAnswer = String(career.negotiableNoticePeriodDays || 30);
+          proposedAnswer = String(noticeDays);
         } else if (inputType === 'date') {
-          const d = new Date(Date.now() + 30 * 86400000);
+          const d = new Date(Date.now() + noticeDays * 86400000);
           proposedAnswer = d.toISOString().split('T')[0];
         } else {
-          proposedAnswer = 'Immediately';
+          proposedAnswer = noticeDays <= 7 ? 'Immediately' : `${noticeDays} days`;
         }
         sourceField = 'career.negotiableNoticePeriodDays';
         break;
+      }
 
       case this.INTENTS.CURRENTLY_SERVING_NOTICE:
-        proposedAnswer = career.currentlyServingNotice !== undefined ? (career.currentlyServingNotice ? 'Yes' : 'No') : 'Yes';
+        proposedAnswer = career.currentlyServingNotice === true ? 'Yes' : 'No';
         sourceField = 'career.currentlyServingNotice';
         break;
 
-      case this.INTENTS.LAST_WORKING_DAY:
-        proposedAnswer = career.lastWorkingDay || '30/11/2026';
+      case this.INTENTS.LAST_WORKING_DAY: {
+        const rawLwd = career.lastWorkingDay || '';
+        proposedAnswer = rawLwd ? this.formatDateForInput(rawLwd, inputType) : '';
+        requiresReview = !proposedAnswer;
         sourceField = 'career.lastWorkingDay';
         break;
+      }
 
-      case this.INTENTS.MONTHLY_GROSS:
-        proposedAnswer = inputType === 'number' ? '83000' : '83000';
+      case this.INTENTS.MONTHLY_GROSS: {
+        const expectedLpa = parseFloat(career.expectedSalaryLPA);
+        const monthly = career.monthlyInHandExpectation || (!isNaN(expectedLpa) && expectedLpa > 0 ? Math.round((expectedLpa * 100000) / 12) : '');
+        proposedAnswer = monthly ? String(monthly) : '';
+        requiresReview = !proposedAnswer;
         sourceField = 'career.monthlyInHandExpectation';
         break;
+      }
 
-      case this.INTENTS.CAREER_GAP:
-        proposedAnswer = (inputType === 'select' || inputType === 'radio') ? 'No' : 'No career gap';
+      case this.INTENTS.CAREER_GAP: {
+        const hasGap = String(career.careerGap || 'No').toLowerCase().startsWith('yes');
+        proposedAnswer = (inputType === 'select' || inputType === 'radio') ? (hasGap ? 'Yes' : 'No') : (hasGap ? String(career.careerGap) : 'No career gap');
         sourceField = 'career.careerGap';
         break;
+      }
 
       case this.INTENTS.REASON_FOR_JOB_CHANGE:
         proposedAnswer = career.reasonForChange || 'Seeking career growth and bigger responsibilities, with greater ownership of design and delivery.';
@@ -764,27 +824,27 @@ class ScreeningClassifier {
         break;
 
       case this.INTENTS.FIVE_DAYS_OFFICE:
-        proposedAnswer = 'Yes';
+        proposedAnswer = career.fiveDaysInOffice === false ? 'No' : 'Yes';
         sourceField = 'career.fiveDaysInOffice';
         break;
 
       case this.INTENTS.SATURDAY_WORKING:
-        proposedAnswer = 'No';
+        proposedAnswer = career.saturdayWorking === true ? 'Yes' : 'No';
         sourceField = 'career.saturdayWorking';
         break;
 
       case this.INTENTS.CONTRACT_ROLES:
-        proposedAnswer = 'No';
+        proposedAnswer = career.contractOrC2H === true ? 'Yes' : 'No';
         sourceField = 'career.contractOrC2H';
         break;
 
       case this.INTENTS.THIRD_PARTY_PAYROLL:
-        proposedAnswer = 'Yes';
+        proposedAnswer = career.thirdPartyPayroll === false ? 'No' : 'Yes';
         sourceField = 'career.thirdPartyPayroll';
         break;
 
       case this.INTENTS.SERVICE_BOND:
-        proposedAnswer = 'Yes';
+        proposedAnswer = career.employmentBondCommitment === false ? 'No' : 'Yes';
         sourceField = 'career.employmentBondCommitment';
         break;
 
@@ -811,23 +871,32 @@ class ScreeningClassifier {
 
       case this.INTENTS.CLIENT_HANDLING: {
         const isBoolOrSelect = inputType === 'radio' || inputType === 'select' || (options && options.length > 0);
-        proposedAnswer = isBoolOrSelect ? 'Yes' : 'Yes, I have experience handling client interactions, working directly with GE Aerospace as a client while at Tech Mahindra.';
+        const hasClientExp = career.clientHandling !== false && (!!career.currentClient || !!career.clientHandling || !!career.currentCompany);
+        if (isBoolOrSelect) {
+          proposedAnswer = hasClientExp ? 'Yes' : 'No';
+        } else if (career.currentClient) {
+          proposedAnswer = `Yes, I have experience handling client interactions, working directly with ${career.currentClient} as a client${career.currentCompany ? ` while at ${career.currentCompany}` : ''}.`;
+        } else {
+          proposedAnswer = hasClientExp ? 'Yes, I have hands-on experience working closely with clients and stakeholders.' : 'No';
+        }
         sourceField = 'career.clientHandling';
         break;
       }
 
       case this.INTENTS.SPECIFIC_STATE_LOCATION: {
+        const city = personal.city || '';
+        const state = personal.state || '';
         if (options && options.length > 0) {
+          const cityOpt = city ? options.find(o => o.toLowerCase().includes(city.toLowerCase())) : null;
+          const stateOpt = state ? options.find(o => o.toLowerCase().includes(state.toLowerCase())) : null;
           const notInStateOpt = options.find(o => /other|not\s*in|outside|none/i.test(o));
-          if (notInStateOpt) {
-            proposedAnswer = notInStateOpt;
-          } else {
-            const hydOpt = options.find(o => /hyderabad/i.test(o));
-            proposedAnswer = hydOpt || options[0];
-          }
+          proposedAnswer = cityOpt || stateOpt || notInStateOpt || options[0];
         } else {
-          proposedAnswer = 'Hyderabad (willing to relocate)';
+          proposedAnswer = city
+            ? `${city}${career.willingToRelocate !== false ? ' (willing to relocate)' : ''}`
+            : (career.willingToRelocate !== false ? 'Open to relocation' : '');
         }
+        requiresReview = !proposedAnswer;
         sourceField = 'personal.locationRelocation';
         break;
       }
@@ -838,15 +907,25 @@ class ScreeningClassifier {
         break;
 
       case this.INTENTS.CURRENTLY_EMPLOYED:
-        proposedAnswer = 'Yes';
+        proposedAnswer = career.currentlyEmployed !== undefined ? (career.currentlyEmployed ? 'Yes' : 'No') : (career.currentCompany ? 'Yes' : 'No');
         sourceField = 'career.currentCompany';
         break;
 
       case this.INTENTS.PREVIOUS_EMPLOYEE: {
         const lowerQ = (params.raw || '').toLowerCase();
         const comp = (context.company || '').toLowerCase();
-        const wasAtCompany = comp.includes('tech mahindra') || comp.includes('ge aerospace') ||
-          lowerQ.includes('tech mahindra') || lowerQ.includes('ge aerospace');
+        const knownCompanies = [
+          career.currentCompany,
+          career.currentClient,
+          ...(Array.isArray(career.previousCompanies) ? career.previousCompanies : []),
+          ...((profile.experience || []).map(e => e.company))
+        ]
+          .map(c => String(c || '').toLowerCase().trim())
+          .filter(c => c.length >= 2);
+        const wasAtCompany = knownCompanies.some(kc =>
+          (comp && (comp.includes(kc) || kc.includes(comp))) ||
+          lowerQ.includes(kc)
+        );
         proposedAnswer = wasAtCompany ? 'Yes' : 'No';
         sourceField = 'career.experienceHistory';
         break;

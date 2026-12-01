@@ -3,16 +3,61 @@ const { spawn } = require('child_process');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 class ChromeManager {
   constructor(settings) {
-    this.settings = settings;
+    this.settings = settings || {};
     this.browser = null;
     this.isConnected = false;
   }
 
   updateSettings(settings) {
-    this.settings = settings;
+    this.settings = settings || {};
+  }
+
+  /**
+   * Resolves Chrome/Chromium executable across Windows, macOS, and Linux.
+   */
+  resolveChromeExecutablePath() {
+    const configured = this.settings.chrome?.executablePath;
+    if (configured && fs.existsSync(configured)) {
+      return configured;
+    }
+
+    const candidates = [];
+    if (process.platform === 'win32') {
+      const localAppData = process.env.LOCALAPPDATA || '';
+      const progFiles = process.env.PROGRAMFILES || 'C:\\Program Files';
+      const progFilesX86 = process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+      candidates.push(
+        path.join(progFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        path.join(progFilesX86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        localAppData ? path.join(localAppData, 'Google', 'Chrome', 'Application', 'chrome.exe') : '',
+        path.join(progFilesX86, 'Microsoft', 'Edge', 'Application', 'msedge.exe')
+      );
+    } else if (process.platform === 'darwin') {
+      candidates.push(
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+        '/Applications/Chromium.app/Contents/MacOS/Chromium',
+        '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
+      );
+    } else {
+      candidates.push(
+        '/usr/bin/google-chrome',
+        '/usr/bin/google-chrome-stable',
+        '/usr/bin/chromium',
+        '/usr/bin/chromium-browser',
+        '/snap/bin/chromium'
+      );
+    }
+
+    for (const candidate of candidates) {
+      if (candidate && fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+    return configured || candidates[0] || '';
   }
 
   // Check if Chrome with Remote Debugging port is already running
@@ -44,17 +89,18 @@ class ChromeManager {
       return { success: true, message: 'Chrome debug port is already active.' };
     }
 
-    const execPath = this.settings.chrome?.executablePath || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+    const execPath = this.resolveChromeExecutablePath();
     const port = this.settings.chrome?.port || 9222;
 
-    if (!fs.existsSync(execPath)) {
-      throw new Error(`Chrome executable not found at: ${execPath}`);
+    if (!execPath || !fs.existsSync(execPath)) {
+      throw new Error(`Chrome executable not found${execPath ? ` at: ${execPath}` : ''}. Update Chrome Executable Path in Settings.`);
     }
 
-    // Dedicated profile from settings or user home directory
-    const userHome = process.env.USERPROFILE || 'C:\\Users\\91868';
-    const profileDir = (this.settings.chrome?.userDataDir && fs.existsSync(this.settings.chrome.userDataDir))
-      ? this.settings.chrome.userDataDir
+    // Dedicated profile from settings or current user home directory
+    const userHome = process.env.USERPROFILE || process.env.HOME || os.homedir();
+    const configuredDir = this.settings.chrome?.userDataDir;
+    const profileDir = (configuredDir && fs.existsSync(configuredDir))
+      ? configuredDir
       : path.join(userHome, '.autoapply-chrome-profile');
     if (!fs.existsSync(profileDir)) {
       fs.mkdirSync(profileDir, { recursive: true });

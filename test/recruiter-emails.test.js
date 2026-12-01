@@ -8,12 +8,38 @@ describe('RecruiterEmailsService - Recruiter Outreach & Follow-Up Engine', () =>
   const testDataDir = path.join(__dirname, 'test_emails_data');
   let service;
 
+  const candidateFixture = {
+    personal: {
+      fullName: 'Jordan Lee',
+      email: 'jordan.lee@example.com',
+      phone: '+91 9000000001',
+      city: 'Bengaluru',
+      linkedInUrl: 'https://www.linkedin.com/in/jordan-lee-demo',
+      githubUrl: 'https://github.com/jordan-lee-demo',
+      portfolioUrl: 'https://jordanlee.example.com'
+    },
+    career: {
+      primaryRole: 'Full Stack Developer',
+      totalYearsExperience: 3,
+      currentCompany: 'Acme Systems',
+      officialNoticePeriodDays: 30,
+      noticePeriodDays: 30,
+      currentlyServingNotice: true,
+      preferredLocations: ['Bengaluru', 'Remote']
+    },
+    skills: [
+      { name: 'Angular', years: 3 },
+      { name: 'Java', years: 3 },
+      { name: 'Spring Boot', years: 3 }
+    ]
+  };
+
   beforeEach(() => {
     if (fs.existsSync(testDataDir)) {
       try { fs.rmSync(testDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 60 }); } catch (e) {}
     }
     fs.mkdirSync(testDataDir, { recursive: true });
-    service = new RecruiterEmailsService({ dataDir: testDataDir });
+    service = new RecruiterEmailsService({ dataDir: testDataDir, candidateProfile: candidateFixture });
   });
 
   afterEach(() => {
@@ -50,7 +76,7 @@ describe('RecruiterEmailsService - Recruiter Outreach & Follow-Up Engine', () =>
     const noiseText = `
       Please visit https://schema.org or contact user@example.com for info.
       Image asset: icon@2x.png@domain.com
-      Developer feedback: gsaikrishna150@gmail.com
+      Developer feedback: jordan.lee@example.com
       Support desk: noreply@github.com
       Real recruiter: careers@innovatesoft.com
     `;
@@ -105,7 +131,7 @@ describe('RecruiterEmailsService - Recruiter Outreach & Follow-Up Engine', () =>
     assert.ok(all[0].jobTitles.includes('Full Stack Java Developer'));
   });
 
-  test('Generates personalized candidate outreach pitch tailored to Sai Krishna G', () => {
+  test('Generates personalized candidate outreach pitch tailored from candidate profile', () => {
     const record = service.addOrUpdate({
       email: 'hiring@swiggy.in',
       company: 'Swiggy',
@@ -115,12 +141,12 @@ describe('RecruiterEmailsService - Recruiter Outreach & Follow-Up Engine', () =>
     });
 
     assert.ok(record.subjectTemplate.includes('Senior Frontend Engineer'));
-    assert.ok(record.subjectTemplate.includes('Sai Krishna G'));
+    assert.ok(record.subjectTemplate.includes('Jordan Lee'));
     assert.ok(record.bodyTemplate.includes('Hi Anjali Verma'));
     assert.ok(record.bodyTemplate.includes('Angular'));
-    assert.ok(record.bodyTemplate.includes('Tech Mahindra'));
+    assert.ok(record.bodyTemplate.includes('Acme Systems'));
     assert.ok(record.bodyTemplate.includes('30 Days'));
-    assert.ok(record.bodyTemplate.includes('gsaikrishna150@gmail.com'));
+    assert.ok(record.bodyTemplate.includes('jordan.lee@example.com'));
   });
 
   test('Supports status transitions, search filtering, and deletion', () => {

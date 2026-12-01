@@ -54,8 +54,8 @@ class RecruiterEmailsService extends EventEmitter {
       'terms'
     ];
 
-    // Candidate's own email to avoid self-extraction
-    this.candidateEmail = 'gsaikrishna150@gmail.com';
+    // Candidate's own email (populated dynamically from profile) to avoid self-extraction
+    this.candidateEmail = (this.candidateProfile?.personal?.email || '').trim();
 
     this.emails = [];
     this.init();
@@ -173,8 +173,8 @@ class RecruiterEmailsService extends EventEmitter {
     const emailRegex = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
     if (!emailRegex.test(email)) return false;
 
-    // Filter candidate email
-    if (email === this.candidateEmail.toLowerCase()) return false;
+    // Filter candidate email if configured
+    if (this.candidateEmail && email === this.candidateEmail.toLowerCase()) return false;
 
     // Extract domain
     const parts = email.split('@');
@@ -200,40 +200,77 @@ class RecruiterEmailsService extends EventEmitter {
   }
 
   /**
-   * Generates a tailored, professional cold outreach message ready for Sai Krishna G
+   * Updates candidate profile dynamically for outreach templates and self-email filtering.
+   */
+  setCandidateProfile(profile) {
+    this.candidateProfile = profile || null;
+    if (profile?.personal?.email) {
+      this.candidateEmail = String(profile.personal.email).trim();
+    }
+  }
+
+  /**
+   * Generates a tailored cold outreach message dynamically from the configured candidate profile
    */
   generateOutreachTemplate(meta = {}) {
-    const jobTitle = meta.jobTitle || 'Full Stack Developer';
+    const profile = this.candidateProfile || {};
+    const personal = profile.personal || {};
+    const career = profile.career || {};
+    const skills = Array.isArray(profile.skills) ? profile.skills : [];
+
+    const fullName = personal.fullName || 'Candidate';
+    const primaryRole = career.primaryRole || 'Software Developer';
+    const expYears = career.totalYearsExperience !== undefined ? career.totalYearsExperience : 2;
+    const jobTitle = meta.jobTitle || primaryRole;
     const company = meta.company || 'your team';
     const recruiter = meta.recruiterName && meta.recruiterName !== 'Hiring Team' ? meta.recruiterName : 'Hiring Team';
 
-    const subject = `Application for ${jobTitle} - Sai Krishna G (3 Yrs Exp | Full Stack Angular & Spring Boot)`;
+    const topSkills = skills.slice(0, 8).map(s => s.name).filter(Boolean);
+    const skillSummary = topSkills.length > 0 ? topSkills.join(', ') : primaryRole;
+    const companyDesc = career.currentCompany
+      ? `${career.currentDesignation || primaryRole} at ${career.currentCompany}${career.currentClient ? ` (${career.currentClient} Client)` : ''}`
+      : primaryRole;
+    const cityDesc = personal.city || personal.location || 'Flexible';
+    const prefLocs = Array.isArray(career.preferredLocations) && career.preferredLocations.length > 0
+      ? ` (Open to ${career.preferredLocations.join(', ')})`
+      : '';
+    const noticeDays = career.noticePeriodDays ?? career.officialNoticePeriodDays ?? 30;
+    const noticeText = career.currentlyServingNotice
+      ? `${noticeDays} Days (Currently serving notice period - fast joiner)`
+      : `${noticeDays} Days`;
 
-    const body = `Hi ${recruiter},
+    const subject = `Application for ${jobTitle} - ${fullName} (${expYears} Yrs Exp | ${topSkills.slice(0, 2).join(' & ') || primaryRole})`;
 
-I hope this email finds you well.
+    const lines = [
+      `Hi ${recruiter},`,
+      '',
+      'I hope this email finds you well.',
+      '',
+      `I came across the ${jobTitle} opening at ${company} and wanted to reach out directly to express my strong interest.`,
+      '',
+      'Here is a quick summary of my profile:',
+      `• Experience: ${expYears} Years as ${companyDesc}.`,
+      `• Core Tech Stack: ${skillSummary}.`,
+      `• Current Location: ${cityDesc}${prefLocs}.`,
+      `• Notice Period: ${noticeText}.`
+    ];
+    if (personal.portfolioUrl) lines.push(`• Portfolio & Projects: ${personal.portfolioUrl}`);
+    if (personal.linkedInUrl) lines.push(`• LinkedIn: ${personal.linkedInUrl}`);
+    if (personal.githubUrl) lines.push(`• GitHub: ${personal.githubUrl}`);
 
-I came across the ${jobTitle} opening at ${company} and wanted to reach out directly to express my strong interest.
+    lines.push(
+      '',
+      `I have attached my updated resume for your reference. I would love the opportunity to discuss how my experience can add immediate value to ${company}.`,
+      '',
+      'Looking forward to hearing from you!',
+      '',
+      'Best regards,',
+      fullName
+    );
+    if (personal.phone) lines.push(`Phone: ${personal.phone}`);
+    if (personal.email) lines.push(`Email: ${personal.email}`);
 
-Here is a quick summary of my profile:
-• Experience: 3 Years as Full Stack Developer at Tech Mahindra (GE Aerospace Client).
-• Core Tech Stack: Angular 17/18, TypeScript, Java, Spring Boot, Microservices, RESTful APIs, PostgreSQL, AWS Lambda, Docker.
-• Current Location: Hyderabad (Open to Bengaluru, Pune, Remote & Relocation).
-• Notice Period: 30 Days (Currently serving notice period - fast joiner).
-• Portfolio & Projects: https://gsaikrishna-portfolio.netlify.app/
-• LinkedIn: https://www.linkedin.com/in/saikrishnag150
-• GitHub: https://github.com/saikrish150
-
-I have attached my updated resume for your reference. I would love the opportunity to discuss how my hands-on background in enterprise Angular and Spring Boot can add immediate value to ${company}.
-
-Looking forward to hearing from you!
-
-Best regards,
-Sai Krishna G
-Phone: +91 8688373517
-Email: gsaikrishna150@gmail.com`;
-
-    return { subject, body };
+    return { subject, body: lines.join('\n') };
   }
 
   /**

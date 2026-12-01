@@ -13,7 +13,10 @@ class DataStore {
     this.rootDataFilePath = options.rootDataFilePath || (options.dataDir ? path.join(this.dataDir, 'root_data.json') : path.join(__dirname, '..', 'data.json'));
 
     this.manualQueue = options.manualQueueService || new ManualQueueService({ dataDir: this.dataDir });
-    this.recruiterEmails = options.recruiterEmailsService || new RecruiterEmailsService({ dataDir: this.dataDir });
+    this.recruiterEmails = options.recruiterEmailsService || new RecruiterEmailsService({
+      dataDir: this.dataDir,
+      candidateProfile: options.candidateProfile || null
+    });
     this.linkedinOnlyManualQueue = options.linkedinOnlyManualQueue !== false;
 
     this.applications = [];

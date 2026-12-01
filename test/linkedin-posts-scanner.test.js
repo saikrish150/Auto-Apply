@@ -14,10 +14,15 @@ describe('LinkedInPostsScanner - LinkedIn Hiring Posts Scanner & Recruiter Email
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir, { recursive: true });
     }
-    emailService = new RecruiterEmailsService({ dataDir: tempDir });
+    const candidateProfile = {
+      personal: { fullName: 'Jordan Lee', email: 'jordan.lee@example.com', city: 'Bengaluru' },
+      career: { totalYearsExperience: 3, currentCompany: 'Acme Systems', noticePeriodDays: 30 },
+      skills: [{ name: 'Angular', years: 3 }, { name: 'Java', years: 3 }]
+    };
+    emailService = new RecruiterEmailsService({ dataDir: tempDir, candidateProfile });
     scanner = new LinkedInPostsScanner(
       null, // ChromeManager mock
-      null, // AIAgent mock
+      { profile: candidateProfile }, // AIAgent mock with profile
       {
         disableDelays: true,
         search: {
@@ -149,7 +154,7 @@ describe('LinkedInPostsScanner - LinkedIn Hiring Posts Scanner & Recruiter Email
     // Verify tailored candidate outreach pitch was generated
     assert.ok(sneha.bodyTemplate, 'Body template should exist');
     assert.ok(sneha.subjectTemplate, 'Subject template should exist');
-    assert.ok(sneha.bodyTemplate.includes('Sai Krishna G'));
-    assert.ok(sneha.bodyTemplate.includes('Tech Mahindra'));
+    assert.ok(sneha.bodyTemplate.includes('Jordan Lee'));
+    assert.ok(sneha.bodyTemplate.includes('Acme Systems'));
   });
 });
