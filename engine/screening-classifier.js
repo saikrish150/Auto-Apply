@@ -51,6 +51,7 @@ class ScreeningClassifier {
       VISA_SPONSORSHIP: 'INTENT_VISA_SPONSORSHIP',
 
       PREVIOUS_EMPLOYEE: 'INTENT_PREVIOUS_EMPLOYEE',
+      CURRENT_COMPANY: 'INTENT_CURRENT_COMPANY',
       CURRENTLY_EMPLOYED: 'INTENT_CURRENTLY_EMPLOYED',
       EDUCATION_DEGREE: 'INTENT_EDUCATION_DEGREE',
       FIELD_OF_STUDY: 'INTENT_FIELD_OF_STUDY',
@@ -221,11 +222,12 @@ class ScreeningClassifier {
     if (/\b(?:serving\s*notice|currently\s*serving|on\s*notice)\b/i.test(norm)) {
       return { intent: this.INTENTS.CURRENTLY_SERVING_NOTICE, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
     }
-    if (/\b(?:(?:desired|earliest|target|intended|expected)?\s*(?:start\s*date|joining\s*date)|earliest\s*(?:possible\s*)?joining|when\s*can\s*your?\s*join|available\s*to\s*start(?:\s*from)?|how\s*soon\s*can\s*your?\s*start)\b/i.test(norm)) {
+    if (/\b(?:(?:desired|earliest|target|intended|expected)?\s*(?:start\s*date|joining\s*date)|earliest\s*(?:possible\s*)?joining|when\s*can\s*your?\s*join|available\s*to\s*start(?:\s*from)?|how\s*soon\s*can\s*your?\s*start)\b/i.test(norm) &&
+        !/\bcurrent\s*(?:company|employer|organization|org)\b/i.test(norm)) {
       return { intent: this.INTENTS.EARLIEST_JOINING_DATE, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
     }
-    if (/\b(?:negotiable\s*notice|can\s*you\s*negotiate\s*notice|minimum\s*days\s*to\s*join)\b/i.test(norm)) {
-      return { intent: this.INTENTS.NEGOTIABLE_NOTICE_PERIOD, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
+    if (/\b(?:negotiable\s*notice|can\s*you\s*negotiate\s*notice|(?:is|are)\s*(?:your\s*)?notice\s*(?:period\s*)?negotiable|notice\s*period\s*negotiable|minimum\s*days\s*to\s*join)\b/i.test(norm)) {
+      return { intent: this.INTENTS.NEGOTIABLE_NOTICE_PERIOD, confidence: this.CONFIDENCE_LEVELS.HIGH, params: { norm, raw } };
     }
     if (/\b(?:notice\s*period|days\s*to\s*join|np\s*in\s*days)\b/i.test(norm)) {
       return { intent: this.INTENTS.OFFICIAL_NOTICE_PERIOD, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
@@ -324,6 +326,10 @@ class ScreeningClassifier {
     }
     if (/\b(?:sponsorship|require\s*visa|need\s*sponsorship|visa\s*sponsorship)\b/i.test(norm)) {
       return { intent: this.INTENTS.VISA_SPONSORSHIP, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
+    }
+    if (/\b(?:current\s*(?:company|employer|organization|org)|present\s*(?:company|employer|organization))\b/i.test(norm) &&
+        !/\b(?:joining\s*date|date\s*of\s*joining|doj|experience|years|ctc|salary|location)\b/i.test(norm)) {
+      return { intent: this.INTENTS.CURRENT_COMPANY, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
     }
     if (/\b(?:currently\s*employed|are\s*you\s*currently\s*working)\b/i.test(norm)) {
       return { intent: this.INTENTS.CURRENTLY_EMPLOYED, confidence: this.CONFIDENCE_LEVELS.HIGH, params: {} };
@@ -702,7 +708,7 @@ class ScreeningClassifier {
       }
 
       case this.INTENTS.CURRENT_CTC: {
-        const curLPA = typeof career.currentSalaryLPA === 'number' ? career.currentSalaryLPA : 3.8;
+        const curLPA = typeof career.currentSalaryLPA === 'number' ? career.currentSalaryLPA : 8.5;
         if (params && params.isINR) {
           proposedAnswer = String(Math.round(curLPA * 100000));
         } else if (inputType === 'number') {
@@ -729,34 +735,51 @@ class ScreeningClassifier {
       }
 
       case this.INTENTS.OFFICIAL_NOTICE_PERIOD:
-        proposedAnswer = String(career.officialNoticePeriodDays || career.noticePeriodDays || 30);
+        proposedAnswer = String(career.officialNoticePeriodDays || career.noticePeriodDays || 90);
         sourceField = 'career.officialNoticePeriodDays';
         break;
 
-      case this.INTENTS.NEGOTIABLE_NOTICE_PERIOD:
-        proposedAnswer = String(career.negotiableNoticePeriodDays || 30);
-        sourceField = 'career.negotiableNoticePeriodDays';
-        break;
-
-      case this.INTENTS.EARLIEST_JOINING_DATE:
-        if (inputType === 'number') {
-          proposedAnswer = String(career.negotiableNoticePeriodDays || 30);
-        } else if (inputType === 'date') {
-          const d = new Date(Date.now() + 30 * 86400000);
-          proposedAnswer = d.toISOString().split('T')[0];
+      case this.INTENTS.NEGOTIABLE_NOTICE_PERIOD: {
+        const officialDays = parseInt(career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
+        const negotiableDays = parseInt(career.negotiableNoticePeriodDays || officialDays, 10);
+        const rawQ = (params?.raw || params?.norm || '').toLowerCase();
+        const isBinaryOpts = Array.isArray(options) && options.length >= 2 && options.length <= 3 &&
+          options.some(o => /^yes\b/i.test(String(o).trim())) &&
+          options.some(o => /^no\b/i.test(String(o).trim()));
+        const asksBooleanNegotiable = /\b(?:is|are|can)\b.*\bnegotiable|notice\s*period\s*negotiable|can\s*you\s*negotiate\b/i.test(rawQ) &&
+          !/\b(?:days?|months?|minimum)\b/i.test(rawQ);
+        if (negotiableDays >= officialDays && (isBinaryOpts || (inputType !== 'number' && asksBooleanNegotiable))) {
+          proposedAnswer = 'No';
         } else {
-          proposedAnswer = 'Immediately';
+          proposedAnswer = String(negotiableDays);
         }
         sourceField = 'career.negotiableNoticePeriodDays';
         break;
+      }
+
+      case this.INTENTS.EARLIEST_JOINING_DATE: {
+        const noticeDays = parseInt(career.negotiableNoticePeriodDays || career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
+        const isServing = career.currentlyServingNotice === true;
+        if (inputType === 'number') {
+          proposedAnswer = String(noticeDays);
+        } else if (inputType === 'date') {
+          const offsetDays = isServing ? Math.min(noticeDays, 15) : noticeDays;
+          const d = new Date(Date.now() + offsetDays * 86400000);
+          proposedAnswer = d.toISOString().split('T')[0];
+        } else {
+          proposedAnswer = (isServing || noticeDays <= 15) ? 'Immediately' : `${noticeDays} days`;
+        }
+        sourceField = 'career.negotiableNoticePeriodDays';
+        break;
+      }
 
       case this.INTENTS.CURRENTLY_SERVING_NOTICE:
-        proposedAnswer = career.currentlyServingNotice !== undefined ? (career.currentlyServingNotice ? 'Yes' : 'No') : 'Yes';
+        proposedAnswer = career.currentlyServingNotice !== undefined ? (career.currentlyServingNotice ? 'Yes' : 'No') : 'No';
         sourceField = 'career.currentlyServingNotice';
         break;
 
       case this.INTENTS.LAST_WORKING_DAY:
-        proposedAnswer = this.formatDateForInput(career.lastWorkingDay || '14/12/2026', inputType);
+        proposedAnswer = this.formatDateForInput(career.lastWorkingDay || career.previousLastWorkingDay || '14/12/2026', inputType);
         sourceField = 'career.lastWorkingDay';
         break;
 
@@ -849,6 +872,12 @@ class ScreeningClassifier {
         sourceField = 'career.needsVisaSponsorship';
         break;
 
+      case this.INTENTS.CURRENT_COMPANY:
+        proposedAnswer = career.currentCompany || '';
+        if (!proposedAnswer) requiresReview = true;
+        sourceField = 'career.currentCompany';
+        break;
+
       case this.INTENTS.CURRENTLY_EMPLOYED:
         proposedAnswer = 'Yes';
         sourceField = 'career.currentCompany';
@@ -857,8 +886,11 @@ class ScreeningClassifier {
       case this.INTENTS.PREVIOUS_EMPLOYEE: {
         const lowerQ = (params.raw || '').toLowerCase();
         const comp = (context.company || '').toLowerCase();
-        const wasAtCompany = comp.includes('tech mahindra') || comp.includes('ge aerospace') ||
-          lowerQ.includes('tech mahindra') || lowerQ.includes('ge aerospace');
+        const knownEmployers = ['tech mahindra', 'ge aerospace', 'intellect design arena'];
+        if (career.currentCompany) knownEmployers.push(String(career.currentCompany).toLowerCase());
+        if (career.previousCompany) knownEmployers.push(String(career.previousCompany).toLowerCase());
+        if (career.previousClient) knownEmployers.push(String(career.previousClient).toLowerCase());
+        const wasAtCompany = knownEmployers.some(emp => emp && (comp.includes(emp) || lowerQ.includes(emp)));
         proposedAnswer = wasAtCompany ? 'Yes' : 'No';
         sourceField = 'career.experienceHistory';
         break;
@@ -982,6 +1014,16 @@ class ScreeningClassifier {
           const min = parseFloat(plusMatch[1]);
           if (candNum >= min) return opt;
         }
+      }
+
+      // Months-to-days equivalence for notice period dropdowns (e.g. 90 days -> "3 Months")
+      if (candNum >= 28 && candNum <= 180) {
+        const approxMonths = Math.round(candNum / 30);
+        const monthOpt = options.find(o => {
+          const m = String(o).match(/\b(\d+(?:\.\d+)?)\s*months?\b/i);
+          return m && parseFloat(m[1]) === approxMonths;
+        });
+        if (monthOpt) return monthOpt;
       }
     }
 

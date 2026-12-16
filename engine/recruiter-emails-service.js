@@ -207,7 +207,23 @@ class RecruiterEmailsService extends EventEmitter {
     const company = meta.company || 'your team';
     const recruiter = meta.recruiterName && meta.recruiterName !== 'Hiring Team' ? meta.recruiterName : 'Hiring Team';
 
-    const subject = `Application for ${jobTitle} - Sai Krishna G (3 Yrs Exp | Full Stack Angular & Spring Boot)`;
+    const personal = this.candidateProfile?.personal || {};
+    const career = this.candidateProfile?.career || {};
+    const fullName = personal.fullName || 'Sai Krishna G';
+    const email = personal.email || 'gsaikrishna150@gmail.com';
+    const phone = personal.phone || '+91 8688373517';
+    const expYears = career.totalYearsExperience || 3;
+    const designation = career.currentDesignation || 'Full Stack Developer';
+    const currentCompany = career.currentCompany || 'Intellect Design Arena';
+    const prevCompany = career.previousCompany || 'Tech Mahindra';
+    const prevClient = career.previousClient || 'GE Aerospace';
+    const noticeDays = career.officialNoticePeriodDays || career.noticePeriodDays || 90;
+    const isServing = career.currentlyServingNotice === true;
+    const noticeLine = isServing
+      ? `${noticeDays} Days (Currently serving notice period - fast joiner)`
+      : `${noticeDays} Days`;
+
+    const subject = `Application for ${jobTitle} - ${fullName} (${expYears} Yrs Exp | Full Stack Angular & Spring Boot)`;
 
     const body = `Hi ${recruiter},
 
@@ -216,22 +232,22 @@ I hope this email finds you well.
 I came across the ${jobTitle} opening at ${company} and wanted to reach out directly to express my strong interest.
 
 Here is a quick summary of my profile:
-• Experience: 3 Years as Full Stack Developer at Tech Mahindra (GE Aerospace Client).
+• Experience: ${expYears} Years as ${designation} at ${currentCompany} (previously at ${prevCompany} for ${prevClient} Client).
 • Core Tech Stack: Angular 17/18, TypeScript, Java, Spring Boot, Microservices, RESTful APIs, PostgreSQL, AWS Lambda, Docker.
-• Current Location: Hyderabad (Open to Bengaluru, Pune, Remote & Relocation).
-• Notice Period: 30 Days (Currently serving notice period - fast joiner).
-• Portfolio & Projects: https://gsaikrishna-portfolio.netlify.app/
-• LinkedIn: https://www.linkedin.com/in/saikrishnag150
-• GitHub: https://github.com/saikrish150
+• Current Location: ${personal.city || 'Hyderabad'} (Open to Bengaluru, Pune, Remote & Relocation).
+• Notice Period: ${noticeLine}.
+• Portfolio & Projects: ${personal.portfolioUrl || 'https://gsaikrishna-portfolio.netlify.app/'}
+• LinkedIn: ${personal.linkedInUrl || 'https://www.linkedin.com/in/saikrishnag150'}
+• GitHub: ${personal.githubUrl || 'https://github.com/saikrish150'}
 
 I have attached my updated resume for your reference. I would love the opportunity to discuss how my hands-on background in enterprise Angular and Spring Boot can add immediate value to ${company}.
 
 Looking forward to hearing from you!
 
 Best regards,
-Sai Krishna G
-Phone: +91 8688373517
-Email: gsaikrishna150@gmail.com`;
+${fullName}
+Phone: ${phone}
+Email: ${email}`;
 
     return { subject, body };
   }

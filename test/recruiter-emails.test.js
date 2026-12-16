@@ -118,8 +118,9 @@ describe('RecruiterEmailsService - Recruiter Outreach & Follow-Up Engine', () =>
     assert.ok(record.subjectTemplate.includes('Sai Krishna G'));
     assert.ok(record.bodyTemplate.includes('Hi Anjali Verma'));
     assert.ok(record.bodyTemplate.includes('Angular'));
+    assert.ok(record.bodyTemplate.includes('Intellect Design Arena'));
     assert.ok(record.bodyTemplate.includes('Tech Mahindra'));
-    assert.ok(record.bodyTemplate.includes('30 Days'));
+    assert.ok(record.bodyTemplate.includes('90 Days'));
     assert.ok(record.bodyTemplate.includes('gsaikrishna150@gmail.com'));
   });
 

@@ -183,6 +183,10 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     assert.ok(kb.includes('Narayana Junior College'));
     assert.ok(kb.includes('Tech Mahindra'));
     assert.ok(kb.includes('GE Aerospace'));
+    assert.ok(kb.includes('Intellect Design Arena'));
+    assert.ok(kb.includes('90 days'));
+    assert.ok(kb.includes('15/12/2026'));
+    assert.ok(kb.includes('14/12/2026'));
     assert.ok(kb.includes('Gaddula Ushanna'));
     assert.ok(kb.toLowerCase().includes('committed any crime'));
   });
@@ -438,5 +442,47 @@ test('ScreeningClassifier - Typed Question Classification & Answer Engine', asyn
     const lwdDateRes = ScreeningClassifier.classifyAndAnswer('What is your last working day?', profile, [], 'date');
     assert.equal(lwdDateRes.intent, ScreeningClassifier.INTENTS.LAST_WORKING_DAY);
     assert.equal(lwdDateRes.answer, '2026-12-14');
+
+    // 7. Updated Current Company (Intellect Design Arena, DOJ 15/12/2026), 8.5 LPA CCTC, strict 90-day Notice Period & Not Serving Notice
+    assert.equal(profile.career.currentCompany, 'Intellect Design Arena');
+    assert.equal(profile.career.previousCompany, 'Tech Mahindra');
+    assert.equal(profile.career.dateOfJoining, '15/12/2026');
+    assert.equal(profile.career.currentSalaryLPA, 8.5);
+    assert.equal(profile.career.officialNoticePeriodDays, 90);
+    assert.equal(profile.career.negotiableNoticePeriodDays, 90);
+    assert.equal(profile.career.currentlyServingNotice, false);
+
+    const cctcTextRes = ScreeningClassifier.classifyAndAnswer('What is your current CTC?', profile, [], 'text');
+    assert.equal(cctcTextRes.answer, '8.50 LPA');
+
+    const cctcNumRes = ScreeningClassifier.classifyAndAnswer('What is your current CTC?', profile, [], 'number');
+    assert.equal(cctcNumRes.answer, '8.5');
+
+    const cctcInrRes = ScreeningClassifier.classifyAndAnswer('Please enter your current ctc in INR', profile, [], 'number');
+    assert.equal(cctcInrRes.answer, '850000');
+
+    const npRes = ScreeningClassifier.classifyAndAnswer('What is your notice period in days?', profile, [], 'number');
+    assert.equal(npRes.answer, '90');
+
+    const npMinRes = ScreeningClassifier.classifyAndAnswer('Minimum days to join?', profile, [], 'number');
+    assert.equal(npMinRes.answer, '90');
+
+    const npNegBoolRes = ScreeningClassifier.classifyAndAnswer('Is your notice period negotiable?', profile, ['Yes', 'No'], 'radio');
+    assert.equal(npNegBoolRes.answer, 'No');
+
+    const npMonthRes = ScreeningClassifier.classifyAndAnswer('What is your notice period?', profile, ['Immediate', '15 Days', '1 Month', '2 Months', '3 Months'], 'select');
+    assert.equal(npMonthRes.answer, '3 Months');
+
+    const servingRes = ScreeningClassifier.classifyAndAnswer('Are you currently serving notice period?', profile, ['Yes', 'No'], 'radio');
+    assert.equal(servingRes.answer, 'No');
+
+    const compRes = ScreeningClassifier.classifyAndAnswer('What is your current company?', profile, [], 'text');
+    assert.equal(compRes.answer, 'Intellect Design Arena');
+
+    const prevTmRes = ScreeningClassifier.classifyAndAnswer('Have you ever worked at this company?', profile, ['Yes', 'No'], 'radio', { company: 'Tech Mahindra' });
+    assert.equal(prevTmRes.answer, 'Yes');
+
+    const prevGoogleRes = ScreeningClassifier.classifyAndAnswer('Have you ever worked at this company?', profile, ['Yes', 'No'], 'radio', { company: 'Google' });
+    assert.equal(prevGoogleRes.answer, 'No');
   });
 });

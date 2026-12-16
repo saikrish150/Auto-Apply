@@ -14,12 +14,12 @@ class ProfileManager {
 
   /**
    * Verified baseline defaults per user specifications:
-   * - Total experience: ~2.7 years
-   * - Current company: Tech Mahindra
-   * - Current CTC: ₹3.8 LPA
+   * - Total experience: ~3 years
+   * - Current company: Intellect Design Arena (Joined 15/12/2026)
+   * - Previous company: Tech Mahindra (Client: GE Aerospace, LWD: 14/12/2026)
+   * - Current CTC: ₹8.50 LPA
    * - Expected CTC: ₹10 LPA
-   * - Official notice period: 90 days
-   * - Negotiable notice period: 45-60 days (default 45 days)
+   * - Official notice period: 90 days (strict, non-negotiable)
    * - Target roles: Angular Developer, Java Developer, Java Full Stack Developer
    * - Relocation: acceptable (true)
    * - Work mode: Office / Hybrid
@@ -27,14 +27,17 @@ class ProfileManager {
   static get VERIFIED_BASELINE() {
     return {
       totalYearsExperience: 2.7,
-      currentCompany: 'Tech Mahindra',
-      currentClient: 'GE Aerospace',
-      currentSalaryLPA: 3.8,
-      currentSalaryFormatted: '3.80 LPA',
+      currentCompany: 'Intellect Design Arena',
+      currentClient: '',
+      previousCompany: 'Tech Mahindra',
+      previousClient: 'GE Aerospace',
+      previousLastWorkingDay: '14/12/2026',
+      currentSalaryLPA: 8.5,
+      currentSalaryFormatted: '8.50 LPA',
       expectedSalaryLPA: 10.0,
       expectedSalaryFormatted: '10.00 LPA',
       officialNoticePeriodDays: 90,
-      negotiableNoticePeriodDays: 45,
+      negotiableNoticePeriodDays: 90,
       willingToRelocate: true,
       workModePreferences: ['Office', 'Hybrid'],
       preferredCountry: 'India',
@@ -79,7 +82,11 @@ class ProfileManager {
 
     // Official vs negotiable notice period
     const officialNotice = parseInt(career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
-    const negotiableNotice = parseInt(career.negotiableNoticePeriodDays || 45, 10);
+    const negotiableNotice = parseInt(
+      career.negotiableNoticePeriodDays ||
+        (career.officialNoticePeriodDays ? officialNotice : ProfileManager.VERIFIED_BASELINE.negotiableNoticePeriodDays),
+      10
+    );
 
     // Total years experience
     const totalExp = typeof career.totalYearsExperience === 'number'
@@ -140,7 +147,10 @@ class ProfileManager {
           : ProfileManager.VERIFIED_BASELINE.targetRoles,
         totalYearsExperience: totalExp,
         currentCompany: career.currentCompany || ProfileManager.VERIFIED_BASELINE.currentCompany,
-        currentClient: career.currentClient || ProfileManager.VERIFIED_BASELINE.currentClient,
+        currentClient: career.currentClient !== undefined ? career.currentClient : ProfileManager.VERIFIED_BASELINE.currentClient,
+        previousCompany: career.previousCompany || ProfileManager.VERIFIED_BASELINE.previousCompany,
+        previousClient: career.previousClient || ProfileManager.VERIFIED_BASELINE.previousClient,
+        previousLastWorkingDay: career.previousLastWorkingDay || ProfileManager.VERIFIED_BASELINE.previousLastWorkingDay,
         currentDesignation: career.currentDesignation || 'Full Stack Developer',
         // Separate and typed current vs expected CTC
         currentSalaryLPA: currentSal,
@@ -151,7 +161,9 @@ class ProfileManager {
         officialNoticePeriodDays: officialNotice,
         negotiableNoticePeriodDays: negotiableNotice,
         noticePeriodDays: officialNotice, // Backwards compatibility
-        noticePeriodDescription: `${officialNotice} days official (${negotiableNotice} days negotiable)`,
+        noticePeriodDescription: officialNotice === negotiableNotice
+          ? `${officialNotice} days official (strict, non-negotiable)`
+          : `${officialNotice} days official (${negotiableNotice} days negotiable)`,
         willingToRelocate: career.willingToRelocate !== false,
         workModePreferences: Array.isArray(career.workModePreferences)
           ? career.workModePreferences
@@ -214,7 +226,7 @@ class ProfileManager {
         field: 'noticePeriodDays',
         foundValue: career.noticePeriodDays,
         verifiedValue: 90,
-        message: `Notice period in settings (${career.noticePeriodDays} days) differs from official 90 days. Marked as 90 days official, 45 days negotiable.`
+        message: `Notice period in settings (${career.noticePeriodDays} days) differs from official 90 days. Marked as strictly 90 days.`
       });
     }
 
@@ -222,8 +234,8 @@ class ProfileManager {
       conflicts.push({
         field: 'currentSalaryLPA',
         foundValue: career.currentSalaryLPA,
-        verifiedValue: '3.80 LPA',
-        message: 'Current salary differs between 4.10 LPA and verified 3.80 LPA baseline.'
+        verifiedValue: '8.50 LPA',
+        message: 'Current salary differs between 4.10 LPA and verified 8.50 LPA baseline.'
       });
     }
 

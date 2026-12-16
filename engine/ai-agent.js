@@ -533,15 +533,16 @@ PERSONAL DETAILS:
 
 CAREER SUMMARY:
 • Current Role: ${career.primaryRole || 'Software Developer'}
-• Total Experience: ${career.totalYearsExperience || 3} years (Integer: ${career.experienceInteger || 3}, Decimal: ${career.experienceDecimal || '2.10'})
-• Current Company: ${career.currentCompany || 'Tech Mahindra'} (client: ${career.currentClient || 'GE Aerospace'}) — First & only employer (DOJ: ${career.dateOfJoining || '28/12/2023'})
+• Total Experience: ${career.totalYearsExperience || 3} years (Integer: ${career.experienceInteger || 3}, Decimal: ${career.experienceDecimal || '3.0'})
+• Current Company: ${career.currentCompany || 'Intellect Design Arena'}${career.currentClient ? ` (client: ${career.currentClient})` : ''} — DOJ: ${career.dateOfJoining || '15/12/2026'}
+• Previous Company: ${career.previousCompany || 'Tech Mahindra'} (client: ${career.previousClient || 'GE Aerospace'}, ${career.previousDateOfJoining || '28/12/2023'} – ${career.previousLastWorkingDay || career.lastWorkingDay || '14/12/2026'})
 • Current Designation: ${career.currentDesignation || 'Full Stack Developer'}
-• Current CTC: ${career.currentSalaryFormatted || '4.10 LPA'} (numeric: ${career.currentSalaryLPA || 4.1})
+• Current CTC: ${career.currentSalaryFormatted || '8.50 LPA'} (numeric: ${career.currentSalaryLPA || 8.5})
 • Expected CTC: ${career.expectedSalaryFormatted || '10.00 LPA'} (numeric: ${career.expectedSalaryLPA || 10}, range: 10 to 11 LPA, minimum: 9 LPA, negotiable: Yes)
 • Monthly Gross Expectation: ₹83,000 (numeric: 83000)
-• Notice Period: ${career.officialNoticePeriodDays || career.noticePeriodDays || 30} days official | Serving Notice: ${career.currentlyServingNotice !== false ? 'Yes' : 'No'} | Last Working Day: ${career.lastWorkingDay || '14/12/2026'}
-• Join in 15 days / immediately: Yes, an earlier release can be negotiated. Official notice is ${career.officialNoticePeriodDays || career.noticePeriodDays || 30} days.
-• Career Gap: No career gap (joined directly after graduation)
+• Notice Period: ${career.officialNoticePeriodDays || career.noticePeriodDays || 90} days official (${(career.negotiableNoticePeriodDays && career.negotiableNoticePeriodDays < (career.officialNoticePeriodDays || career.noticePeriodDays || 90)) ? `${career.negotiableNoticePeriodDays} days negotiable` : 'strictly ' + (career.officialNoticePeriodDays || career.noticePeriodDays || 90) + ' days, non-negotiable'}) | Serving Notice: ${career.currentlyServingNotice === true ? 'Yes' : 'No'} | Last Working Day (previous company ${career.previousCompany || 'Tech Mahindra'}): ${career.lastWorkingDay || '14/12/2026'}
+• Join in 15 days / immediately / negotiable notice: ${(career.currentlyServingNotice === true || (career.officialNoticePeriodDays || career.noticePeriodDays || 90) <= 15) ? 'Yes, an earlier release can be negotiated.' : ((career.negotiableNoticePeriodDays && career.negotiableNoticePeriodDays < (career.officialNoticePeriodDays || career.noticePeriodDays || 90)) ? `Official notice is ${career.officialNoticePeriodDays || career.noticePeriodDays || 90} days (${career.negotiableNoticePeriodDays} days negotiable).` : `No, notice period is strictly ${career.officialNoticePeriodDays || career.noticePeriodDays || 90} days (non-negotiable; not currently serving notice).`)}
+• Career Gap: No career gap (joined directly after graduation; transitioned smoothly with no gap)
 • Reason for Job Change: "Seeking career growth and bigger responsibilities, with greater ownership of design and delivery."
 • Work Preferences: Relocation: Yes | 5 Days Work From Office: Yes | Shifts: Flexible/Rotational/US: Yes | Saturday Working: No | Contract/C2H: No | Third-Party Payroll: Yes
 • Offers in Hand: None
@@ -587,7 +588,7 @@ ${p.customCoverLetterIntro || 'N/A'}
 HOW TO ANSWER (CANDIDATE KNOWLEDGE BASE V2 RULES):
 1. The Candidate Master Knowledge Base above is the ONLY source of truth. If a fact is not there, do NOT guess or infer. Return {"answer": null, "confidence": 0, "needs_human": true, "reasoning": "Fact not in knowledge base"}.
 2. For RADIO, DROPDOWN and CHECKBOX questions, the answer must EXACTLY match one of the provided options. If NO option semantically fits the question, return {"answer": null, "confidence": 0, "needs_human": true, "reasoning": "No semantically matching option"}. Never pick a loosely related option.
-3. Numeric fields: return digits only (no units, commas or text) unless the field asks for text (e.g., "3", "30", "4.1", "10", "83000").
+3. Numeric fields: return digits only (no units, commas or text) unless the field asks for text (e.g., "3", "90", "8.5", "10", "83000").
 4. Yes/No fields: return exactly "Yes" or "No" (or matching option text).
 5. Date fields: use DD/MM/YYYY unless form shows another format.
 6. Text answers: respect character limits. Write in first person, professional and concise (3 to 6 sentences for essay questions).
@@ -686,7 +687,9 @@ OUTPUT FORMAT (JSON ONLY, NO EXTRA TEXT):
       const callStart = Date.now();
       let prompt = `SCREENING QUESTION: "${q}"`;
       if (context.company && context.company !== 'N/A') {
-        prompt += `\nTARGET COMPANY: "${context.company}" (Candidate current/past company: Tech Mahindra / GE Aerospace)`;
+        const career = this.profile?.career || {};
+        const empSummary = [career.currentCompany, career.previousCompany, career.previousClient, career.currentClient].filter(Boolean).join(' / ') || 'Intellect Design Arena / Tech Mahindra / GE Aerospace';
+        prompt += `\nTARGET COMPANY: "${context.company}" (Candidate current/past company: ${empSummary})`;
       }
       if (context.jobTitle && context.jobTitle !== 'N/A') {
         prompt += `\nJOB TITLE: "${context.jobTitle}"`;
@@ -699,7 +702,7 @@ OUTPUT FORMAT (JSON ONLY, NO EXTRA TEXT):
       }
       prompt += `\nINPUT FIELD TYPE: ${inputType.toUpperCase()}`;
       if (inputType === 'number') {
-        prompt += `\nCRITICAL FORMAT RULE: The field accepts NUMBERS ONLY. Your "answer" MUST be digits/numeric value only (e.g. "3", "30", "4.1"). DO NOT include words like "years", "days", "LPA", or symbols.`;
+        prompt += `\nCRITICAL FORMAT RULE: The field accepts NUMBERS ONLY. Your "answer" MUST be digits/numeric value only (e.g. "3", "90", "8.5"). DO NOT include words like "years", "days", "LPA", or symbols.`;
       } else if ((inputType === 'select' || inputType === 'radio') && safeOptions.length > 0) {
         prompt += `\nCRITICAL FORMAT RULE: This is a multiple-choice selection. Your "answer" MUST EXACTLY match one of the available choices from: ${JSON.stringify(safeOptions)}. DO NOT invent new text.`;
       }
@@ -1050,6 +1053,15 @@ Respond in this JSON format only:
           const numOpt = options.find(o => o.includes(numMatch[0]));
           if (numOpt) return numOpt;
         }
+
+        if (candNum >= 28 && candNum <= 180) {
+          const approxMonths = Math.round(candNum / 30);
+          const monthOpt = options.find(o => {
+            const m = String(o).match(/\b(\d+(?:\.\d+)?)\s*months?\b/i);
+            return m && parseFloat(m[1]) === approxMonths;
+          });
+          if (monthOpt) return monthOpt;
+        }
       }
 
       // D. Boolean / Affirmative match
@@ -1382,10 +1394,10 @@ Respond in this JSON format only:
 
     // C. Notice Period
     if (semanticKey === 'intent:notice_period') {
-      const days = String(career.noticePeriodDays || 30);
+      const days = String(career.officialNoticePeriodDays || career.noticePeriodDays || 90);
       let ans = days;
       if ((inputType === 'select' || inputType === 'radio') && options.length > 0) {
-        ans = this.sanitizeAnswerForInputType('30 days', inputType, options);
+        ans = this.sanitizeAnswerForInputType(`${days} days`, inputType, options);
       } else if (inputType === 'text' && !norm.includes('day')) {
         ans = days; // Pure digits prevents LinkedIn validation failures
       }
@@ -1400,11 +1412,11 @@ Respond in this JSON format only:
 
     // D. Current Compensation / CTC
     if (semanticKey === 'intent:ctc_current') {
-      const numVal = String(career.currentSalaryLPA || '4.10').match(/\d+(?:\.\d+)?/)?.[0] || '4.10';
+      const numVal = String(career.currentSalaryLPA || '8.50').match(/\d+(?:\.\d+)?/)?.[0] || '8.50';
       return {
         answer: this.sanitizeAnswerForInputType(numVal, inputType, options),
         confidence: 0.98,
-        source: `Semantic Engine — Current CTC (${career.currentSalaryLPA || '4.10 LPA'})`,
+        source: `Semantic Engine — Current CTC (${career.currentSalaryLPA || '8.50 LPA'})`,
         semanticKey,
         aiPowered: false
       };
@@ -1480,11 +1492,14 @@ Respond in this JSON format only:
     // Common profile-based long answers. These avoid wasting a Gemini request
     // on information already present verbatim in the candidate profile.
     if (/\b(?:describe|tell\s+us\s+about).*(?:role|work|responsibilit)/i.test(norm) &&
-        /tech\s*mahindra|ge\s*aerospace|current/i.test(norm)) {
-      const current = (this.profile.experience || [])[0] || {};
+        /tech\s*mahindra|ge\s*aerospace|intellect|current/i.test(norm)) {
+      const exps = this.profile.experience || [];
+      const asksPrev = /tech\s*mahindra|ge\s*aerospace/i.test(norm);
+      const targetExp = (asksPrev ? exps.find(e => /tech\s*mahindra|ge\s*aerospace/i.test(e.company || '')) : exps[0]) || exps[0] || {};
+      const expCompany = targetExp.company || career.currentCompany || 'Intellect Design Arena';
       return {
-        answer: `As a ${current.title || career.currentDesignation || 'Full Stack Developer'} at ${career.currentCompany || 'Tech Mahindra'} for the GE Aerospace client, ${current.highlights || 'I build Angular and Spring Boot enterprise applications.'}`,
-        confidence: 0.96, source: 'Semantic Engine — Current role summary', semanticKey: 'intent:current_role_summary', aiPowered: false
+        answer: `As a ${targetExp.title || career.currentDesignation || 'Full Stack Developer'} at ${expCompany}, ${targetExp.highlights || 'I build Angular and Spring Boot enterprise applications.'}`,
+        confidence: 0.96, source: 'Semantic Engine — Role summary', semanticKey: 'intent:current_role_summary', aiPowered: false
       };
     }
     if (/\b(?:personal\s+project|project\s+you\s+built|project.*impact|project.*tech)/i.test(norm)) {
@@ -1511,7 +1526,11 @@ Respond in this JSON format only:
     // J. Tricky & Legal Screening Questions
     if (semanticKey === 'intent:previous_employee') {
       const companyTarget = (context?.company || '').toLowerCase();
-      const wasAtCompany = companyTarget.includes('tech mahindra') || companyTarget.includes('ge aerospace');
+      const knownEmployers = ['tech mahindra', 'ge aerospace', 'intellect design arena'];
+      if (career.currentCompany) knownEmployers.push(String(career.currentCompany).toLowerCase());
+      if (career.previousCompany) knownEmployers.push(String(career.previousCompany).toLowerCase());
+      if (career.previousClient) knownEmployers.push(String(career.previousClient).toLowerCase());
+      const wasAtCompany = knownEmployers.some(emp => emp && companyTarget.includes(emp));
       const ans = wasAtCompany ? 'Yes' : 'No';
       return {
         answer: this.sanitizeAnswerForInputType(ans, inputType, options),
@@ -1600,7 +1619,8 @@ Respond in this JSON format only:
       return { answer: this.sanitizeAnswerForInputType(formattedLwd, inputType, options), confidence: 0.98, source: 'Semantic Engine — Last working day', semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:serving_notice') {
-      return { answer: this.sanitizeAnswerForInputType('Yes', inputType, options), confidence: 0.98, source: 'Semantic Engine — Currently serving notice (Yes)', semanticKey, aiPowered: false };
+      const servingAns = career.currentlyServingNotice === true ? 'Yes' : 'No';
+      return { answer: this.sanitizeAnswerForInputType(servingAns, inputType, options), confidence: 0.98, source: `Semantic Engine — Currently serving notice (${servingAns})`, semanticKey, aiPowered: false };
     }
     if (semanticKey === 'intent:monthly_gross') {
       return { answer: this.sanitizeAnswerForInputType(String(career.monthlyInHandExpectation || 83000), inputType, options), confidence: 0.98, source: 'Semantic Engine — Monthly gross expectation (83000)', semanticKey, aiPowered: false };
@@ -1705,16 +1725,23 @@ Respond in this JSON format only:
 
     // 3. Notice period & start date questions
     if (q.includes('start date') || q.includes('joining date') || q.includes('earliest joining')) {
-      const ans = inputType === 'number' ? '30' : (inputType === 'date' ? new Date(Date.now() + 30*86400000).toISOString().split('T')[0] : 'Immediately');
+      const noticeDays = parseInt(career.negotiableNoticePeriodDays || career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
+      const isServing = career.currentlyServingNotice === true;
+      const offsetDays = isServing ? Math.min(noticeDays, 15) : noticeDays;
+      const ans = inputType === 'number'
+        ? String(noticeDays)
+        : (inputType === 'date'
+          ? new Date(Date.now() + offsetDays * 86400000).toISOString().split('T')[0]
+          : ((isServing || noticeDays <= 15) ? 'Immediately' : `${noticeDays} days`));
       return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.95, source: 'Local Fallback — Start date / joining date', aiPowered: false };
     }
     if (q.includes('notice period') || q.includes('days to join') || q.includes('how soon can you start') || q.includes('joining time')) {
+      const days = String(career.officialNoticePeriodDays || career.noticePeriodDays || 90);
       if (options.length > 0) {
-        const opt = this.sanitizeAnswerForInputType('30 days', 'select', options);
+        const opt = this.sanitizeAnswerForInputType(`${days} days`, 'select', options);
         if (opt) return { answer: opt, confidence: 0.92, source: 'Local Fallback — Option match', aiPowered: false };
       }
-      const days = String(career.noticePeriodDays || 30);
-      const ans = inputType === 'number' ? days : `${days} days (Negotiable)`;
+      const ans = inputType === 'number' ? days : `${days} days`;
       return {
         answer: this.sanitizeAnswerForInputType(ans, inputType, options),
         confidence: 0.92,
@@ -1725,8 +1752,8 @@ Respond in this JSON format only:
 
     // 4. Salary / CTC questions
     if (q.includes('current ctc') || q.includes('current salary') || q.includes('current annual')) {
-      const numVal = String(career.currentSalaryLPA || '4.10').match(/\d+(?:\.\d+)?/)?.[0] || '4.10';
-      const ans = inputType === 'number' ? numVal : (career.currentSalaryFormatted || `${career.currentSalaryLPA || '4.10'} LPA`);
+      const numVal = String(career.currentSalaryLPA || '8.50').match(/\d+(?:\.\d+)?/)?.[0] || '8.50';
+      const ans = inputType === 'number' ? numVal : (career.currentSalaryFormatted || `${career.currentSalaryLPA || '8.50'} LPA`);
       return { answer: this.sanitizeAnswerForInputType(ans, inputType, options), confidence: 0.9, source: 'Local Fallback — Current compensation', aiPowered: false };
     }
     if (q.includes('expected ctc') || q.includes('expected salary') || q.includes('salary expectation')) {
@@ -1821,7 +1848,7 @@ Respond in this JSON format only:
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — CGPA', aiPowered: false };
     }
     if (/current company|current employer|present employer/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType(career.currentCompany || 'Tech Mahindra', inputType, options);
+      const ans = this.sanitizeAnswerForInputType(career.currentCompany || 'Intellect Design Arena', inputType, options);
       return { answer: ans, confidence: 0.95, source: 'Local Fallback — Current Company', aiPowered: false };
     }
     if (/current designation|current job title|current role/i.test(q)) {
@@ -1843,7 +1870,8 @@ Respond in this JSON format only:
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Current employment status', aiPowered: false };
     }
     if (/serving notice period|currently serving/i.test(q)) {
-      const ans = this.sanitizeAnswerForInputType('No', inputType, options);
+      const servingAns = career.currentlyServingNotice === true ? 'Yes' : 'No';
+      const ans = this.sanitizeAnswerForInputType(servingAns, inputType, options);
       return { answer: ans, confidence: 0.96, source: 'Local Fallback — Serving notice status', aiPowered: false };
     }
     if (/all documents|relieving letter|payslips|form 16/i.test(q)) {

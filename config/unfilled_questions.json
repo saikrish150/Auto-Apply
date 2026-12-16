@@ -1,5 +1,306 @@
 [
   {
+    "id": "unfilled-1797267506266-7xy69",
+    "semanticKey": "norm:have your worked directly with customers",
+    "question": "Have you worked directly with customers or business stakeholders to gather requirements and deliver solutions?",
+    "label": "Have you worked directly with customers or business stakeholders to gather requirements and deliver solutions?",
+    "inputType": "radio",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Full Stack Engineer",
+    "company": "ParkourSC",
+    "reason": "The candidate's profile does not explicitly state whether they have worked directly with customers or business stakeholders; cannot infer.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-14T16:58:26.266Z",
+    "lastEncountered": "2026-12-14T16:58:26.266Z"
+  },
+  {
+    "id": "unfilled-1797266720858-qftuz",
+    "semanticKey": "norm:gurugram haryana india",
+    "question": "Gurugram, Haryana, India",
+    "label": "Gurugram, Haryana, India",
+    "inputType": "radio",
+    "options": [
+      "Select Your Preferred Work Location"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Are these results helpful?",
+    "company": "Umanist NA",
+    "reason": "No option matches the provided choices; cannot select a location from the given list",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-14T16:45:20.858Z",
+    "lastEncountered": "2026-12-14T16:45:20.858Z"
+  },
+  {
+    "id": "unfilled-1797163153134-t1lm2",
+    "semanticKey": "norm:have your implemented timezone conversio",
+    "question": "Have you implemented timezone conversion using Java Time API?",
+    "label": "Have you implemented timezone conversion using Java Time API?",
+    "inputType": "text",
+    "options": [],
+    "platform": "Naukri",
+    "jobTitle": "Java Developer",
+    "company": "Vlink",
+    "reason": "Fact not in knowledge base",
+    "status": "pending",
+    "occurrences": 2,
+    "createdAt": "2026-12-13T11:59:13.134Z",
+    "lastEncountered": "2026-12-14T17:05:24.231Z"
+  },
+  {
+    "id": "unfilled-1796820279653-6i2pe",
+    "semanticKey": "norm:have your implemented tenant context pro",
+    "question": "Have you implemented tenant context propagation across microservices?",
+    "label": "Have you implemented tenant context propagation across microservices?",
+    "inputType": "text",
+    "options": [],
+    "platform": "Naukri",
+    "jobTitle": "Java Developer",
+    "company": "Vlink",
+    "reason": "Fact not in knowledge base",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-09T12:44:39.653Z",
+    "lastEncountered": "2026-12-09T12:44:39.653Z"
+  },
+  {
+    "id": "unfilled-1796819332878-1l6na",
+    "semanticKey": "norm:have your set up an agentic ai developme",
+    "question": "Have you set up an agentic AI development workflow (for eg Claude Code, MCP-based tools etc) including review and testing rules for AI-generated code, that you can demonstrate in an interview?",
+    "label": "Have you set up an agentic AI development workflow (for eg Claude Code, MCP-based tools etc) including review and testing rules for AI-generated code, that you can demonstrate in an interview?",
+    "inputType": "radio",
+    "options": [
+      "Have you set up an agentic AI development workflow (for eg: Claude Code, MCP-based tools etc) including review and testing rules for AI-generated code, that you can demonstrate in an interview?"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Are these results helpful?",
+    "company": "Confidential Company",
+    "reason": "The provided option choices list contains only the repeated question text itself instead of valid choices like 'Yes' or 'No', so no option semantically fits the question.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-09T12:28:52.878Z",
+    "lastEncountered": "2026-12-09T12:28:52.878Z"
+  },
+  {
+    "id": "unfilled-1796617222643-vczw4",
+    "semanticKey": "norm:are your willing to use your personal la",
+    "question": "Are you willing to use your personal laptop for work?",
+    "label": "Are you willing to use your personal laptop for work?",
+    "inputType": "radio",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Oracle BRM & PDC Developer",
+    "company": "Getrosoft",
+    "reason": "Personal laptop usage (BYOD) preference is not specified in the candidate's Knowledge Base.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-07T04:20:22.643Z",
+    "lastEncountered": "2026-12-07T04:20:22.643Z"
+  },
+  {
+    "id": "unfilled-1796617162024-ocr88",
+    "semanticKey": "norm:what is your level of proficiency in eng",
+    "question": "What is your level of proficiency in English?",
+    "label": "What is your level of proficiency in English?",
+    "inputType": "select",
+    "options": [
+      "None",
+      "Conversational",
+      "Professional",
+      "Native or bilingual"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Senior Software Engineer – Agentic & Cloud-Native Engineering",
+    "company": "Bosenet Systemhaus GmbH & Co. KG",
+    "reason": "English proficiency level not provided in candidate knowledge base",
+    "status": "pending",
+    "occurrences": 4,
+    "createdAt": "2026-12-07T04:19:22.024Z",
+    "lastEncountered": "2026-12-14T16:51:42.620Z"
+  },
+  {
+    "id": "unfilled-1796616866432-l061u",
+    "semanticKey": "norm:what is your earliest available start da",
+    "question": "What is your earliest available start date?",
+    "label": "What is your earliest available start date?",
+    "inputType": "text",
+    "options": [],
+    "platform": "LinkedIn",
+    "jobTitle": "AMS Cloud OIC Technical Consultant",
+    "company": "Peloton Consulting Group",
+    "reason": "Required field left blank",
+    "status": "pending",
+    "occurrences": 20,
+    "createdAt": "2026-12-07T04:14:26.432Z",
+    "lastEncountered": "2026-12-07T04:16:15.577Z"
+  },
+  {
+    "id": "unfilled-1796616530449-edd3f",
+    "semanticKey": "norm:fresher",
+    "question": "Fresher",
+    "label": "Fresher",
+    "inputType": "radio",
+    "options": [
+      "Your total years or experience"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Software Engineer - ReactJS FullStack",
+    "company": "Brevo",
+    "reason": "No semantically matching option",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-07T04:08:50.449Z",
+    "lastEncountered": "2026-12-07T04:08:50.449Z"
+  },
+  {
+    "id": "unfilled-1796475871233-fw0pf",
+    "semanticKey": "norm:complete education is from english mediu",
+    "question": "Complete Education is from English Medium?",
+    "label": "Complete Education is from English Medium?",
+    "inputType": "text",
+    "options": [],
+    "platform": "Naukri",
+    "jobTitle": "Java Developer",
+    "company": "ENH iSecure",
+    "reason": "Medium of instruction not specified in knowledge base",
+    "status": "pending",
+    "occurrences": 2,
+    "createdAt": "2026-12-05T13:04:31.233Z",
+    "lastEncountered": "2026-12-07T04:33:51.209Z"
+  },
+  {
+    "id": "unfilled-1796475092003-bheg5",
+    "semanticKey": "norm:will your be able to bring your own devi",
+    "question": "Will you be able to bring your own device?",
+    "label": "Will you be able to bring your own device?",
+    "inputType": "radio",
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Senior Backend Developer",
+    "company": "OneDAO",
+    "reason": "Candidate policy/preference regarding 'Bring your own device' (BYOD) is not specified in the knowledge base.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-05T12:51:32.003Z",
+    "lastEncountered": "2026-12-05T12:51:32.003Z"
+  },
+  {
+    "id": "unfilled-1796475059911-q3bqh",
+    "semanticKey": "norm:• working knowledge of aws cloud service",
+    "question": "•\tWorking knowledge of AWS Cloud Services, Databricks, CI/CD pipelines and DevOps practices",
+    "label": "•\tWorking knowledge of AWS Cloud Services, Databricks, CI/CD pipelines and DevOps practices",
+    "inputType": "radio",
+    "options": [
+      "• Working knowledge of: AWS Cloud Services, Databricks, CI/CD pipelines and DevOps practices"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Java FullStack - Sr. Consultant | Lead_Bengaluru - Employment | Immediate",
+    "company": "10XTD",
+    "reason": "The only available option includes 'Databricks', which is not in the candidate's knowledge base. Selecting it would falsely claim experience with Databricks.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-05T12:50:59.911Z",
+    "lastEncountered": "2026-12-05T12:50:59.911Z"
+  },
+  {
+    "id": "unfilled-1796364341566-rj73l",
+    "semanticKey": "norm:what is your expected hourly rate",
+    "question": "What is your expected hourly rate?",
+    "label": "What is your expected hourly rate?",
+    "inputType": "text",
+    "options": [],
+    "platform": "LinkedIn",
+    "jobTitle": "Full Stack Software Engineer-Remote",
+    "company": "YO HR Consultancy",
+    "reason": "Required field left blank",
+    "status": "pending",
+    "occurrences": 11,
+    "createdAt": "2026-12-04T06:05:41.566Z",
+    "lastEncountered": "2026-12-04T06:06:10.066Z"
+  },
+  {
+    "id": "unfilled-1796271122418-ivhzr",
+    "semanticKey": "norm:must have 3-7yrs into core backend the e",
+    "question": "Must Have 3-7yrs into Core Backend (The Essentials)\nJava & Spring Expert-level Java 17+ and Spring Boot (Security, Cloud).\nArchitecture Microservices design patterns and RESTful API development, asy",
+    "label": "Must Have 3-7yrs into Core Backend (The Essentials)\nJava & Spring Expert-level Java 17+ and Spring Boot (Security, Cloud).\nArchitecture Microservices design patterns and RESTful API development, asy",
+    "inputType": "radio",
+    "options": [
+      "Must Have 3-7yrs into Core Backend (The Essentials) Java & Spring: Expert-level Java 17+ and Spring Boot (Security, Cloud). Architecture: Microservices design patterns and RESTful API development, asy"
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Java Software Engineer",
+    "company": "Randstad Enterprise",
+    "reason": "Candidate profile does not specify Java version (Java 17+), so cannot confirm the option fully matches; cannot select without guessing.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-03T04:12:02.418Z",
+    "lastEncountered": "2026-12-03T04:12:02.418Z"
+  },
+  {
+    "id": "unfilled-1796270901275-6vqmm",
+    "semanticKey": "norm:have your managed teams before if yes wh",
+    "question": "Have you managed teams before? If yes, what was the team size and structure?",
+    "label": "Have you managed teams before? If yes, what was the team size and structure?",
+    "inputType": "text",
+    "options": [],
+    "platform": "LinkedIn",
+    "jobTitle": "Are these results helpful?",
+    "company": "Eurofins",
+    "reason": "Required field left blank",
+    "status": "pending",
+    "occurrences": 30,
+    "createdAt": "2026-12-03T04:08:21.275Z",
+    "lastEncountered": "2026-12-14T16:43:03.377Z"
+  },
+  {
+    "id": "unfilled-1796186240450-9jlfa",
+    "semanticKey": "intent:skill_exp:hibernate",
+    "question": "How many years of experience do you have in Hibernate?",
+    "label": "How many years of experience do you have in Hibernate?",
+    "inputType": "radio",
+    "options": [
+      "Skip this question"
+    ],
+    "platform": "Naukri",
+    "jobTitle": "Java Full Stack Developer",
+    "company": "3i Infotech",
+    "reason": "No provided option matches the question; only 'Skip this question' is available, which does not answer the query",
+    "status": "pending",
+    "occurrences": 2,
+    "createdAt": "2026-12-02T04:37:20.450Z",
+    "lastEncountered": "2026-12-02T17:36:33.207Z"
+  },
+  {
+    "id": "unfilled-1796184116545-du2bi",
+    "semanticKey": "norm:could your kindly share a brief overview",
+    "question": "Could you kindly share a brief overview of your background, focusing on the skills and past projects that best highlight your fit for this role?",
+    "label": "Could you kindly share a brief overview of your background, focusing on the skills and past projects that best highlight your fit for this role?",
+    "inputType": "select",
+    "options": [
+      "I am a software engineer with 3 years of experience in Java and SQL. I built a Kafka-based order service with idempotent consumers and retries, cut query time from 4s to 300 ms through indexing, wrote JUnit tests, and ran Git and Jenkins CI/CD. I am keen to learn factory automation.",
+      "I hold a Master's in Computer Science with a 6-month internship in Python and C++. I built an MQTT-based device simulator with retries and a PostgreSQL store, wrote pytest tests, and used Git and GitHub Actions. I enjoy debugging with logs and want to grow in factory control systems."
+    ],
+    "platform": "LinkedIn",
+    "jobTitle": "Are these results helpful?",
+    "company": "WD",
+    "reason": "Neither provided option truthfully represents the candidate: Option 1 claims experience with Kafka and JUnit (both explicitly listed under zero-experience technologies in the KB), while Option 2 claims a Master's degree and Python/C++ experience.",
+    "status": "pending",
+    "occurrences": 1,
+    "createdAt": "2026-12-02T04:01:56.545Z",
+    "lastEncountered": "2026-12-02T04:01:56.545Z"
+  },
+  {
     "id": "unfilled-1796098398355-e89d6",
     "semanticKey": "norm:what development experience are your exp",
     "question": "What Development experience are you expertise into?",
@@ -31,11 +332,11 @@
     "platform": "Naukri",
     "jobTitle": "Java Back End Developer",
     "company": "Intellics Global Services",
-    "reason": "No provided option matches the required answer",
+    "reason": "No provided option matches the question asking for years of experience",
     "status": "pending",
-    "occurrences": 1,
+    "occurrences": 8,
     "createdAt": "2026-11-30T14:22:57.773Z",
-    "lastEncountered": "2026-11-30T14:22:57.773Z"
+    "lastEncountered": "2026-12-07T04:44:05.443Z"
   },
   {
     "id": "unfilled-1796017068275-d4rtj",
@@ -65,11 +366,11 @@
     "platform": "Naukri",
     "jobTitle": "Software Engineer",
     "company": "Quest Global",
-    "reason": "No provided option matches the required answer",
+    "reason": "No provided option matches the required answer for years of Docker experience; the only option is 'Skip this question', which does not answer the question.",
     "status": "pending",
-    "occurrences": 2,
+    "occurrences": 8,
     "createdAt": "2026-11-30T04:56:20.795Z",
-    "lastEncountered": "2026-11-30T14:37:12.500Z"
+    "lastEncountered": "2026-12-09T13:02:10.322Z"
   },
   {
     "id": "unfilled-1796011344135-2xds8",
@@ -118,13 +419,13 @@
       "How do you currently use AI tools such as GitHub Copilot, Cursor, Claude, or similar tools in your development workflow?"
     ],
     "platform": "LinkedIn",
-    "jobTitle": "Are these results helpful?",
+    "jobTitle": "Software Engineer - ReactJS FullStack",
     "company": "Brevo",
-    "reason": "The available choice ('How do you currently use AI tools such as GitHub Copilot, Cursor, Claude, or similar tools in your development workflow?') is a question prompt rather than a valid answer, and the candidate actively uses AI tools daily.",
+    "reason": "The provided options list does not contain valid response choices fitting the candidate's actual workflow (candidate has 3 years of daily experience using AI tools such as GitHub Copilot, Claude, Gemini, and Antigravity).",
     "status": "pending",
-    "occurrences": 1,
+    "occurrences": 2,
     "createdAt": "2026-11-30T03:55:44.911Z",
-    "lastEncountered": "2026-11-30T03:55:44.911Z"
+    "lastEncountered": "2026-12-07T04:11:48.334Z"
   },
   {
     "id": "unfilled-1796010941833-mk6e8",
@@ -223,13 +524,13 @@
       "Which option best describes your backend experience?"
     ],
     "platform": "LinkedIn",
-    "jobTitle": "Are these results helpful?",
+    "jobTitle": "Software Engineer - ReactJS FullStack",
     "company": "Brevo",
-    "reason": "The available choice ('Which option best describes your backend experience?') does not semantically fit the question text, and the candidate builds backend REST APIs rather than only consuming them.",
+    "reason": "No semantically matching option",
     "status": "pending",
-    "occurrences": 2,
+    "occurrences": 3,
     "createdAt": "2026-11-29T14:24:01.842Z",
-    "lastEncountered": "2026-11-30T03:55:38.728Z"
+    "lastEncountered": "2026-12-07T04:10:13.847Z"
   },
   {
     "id": "unfilled-1795962055491-sv1jz",
@@ -241,13 +542,13 @@
       "How many years of hands-on experience do you have building and maintaining production applications using React?"
     ],
     "platform": "LinkedIn",
-    "jobTitle": "Are these results helpful?",
+    "jobTitle": "Software Engineer - ReactJS FullStack",
     "company": "Brevo",
-    "reason": "The available choice ('How many years of hands-on experience do you have building and maintaining production applications using React?') does not semantically fit the screening question ('Less than 1 year').",
+    "reason": "The available options list does not contain valid response choices for React experience. Furthermore, the candidate has 0 years of experience with React.",
     "status": "pending",
-    "occurrences": 2,
+    "occurrences": 3,
     "createdAt": "2026-11-29T14:20:55.491Z",
-    "lastEncountered": "2026-11-30T03:55:35.213Z"
+    "lastEncountered": "2026-12-07T04:10:12.273Z"
   },
   {
     "id": "unfilled-1795528524288-2beka",
@@ -259,11 +560,11 @@
     "platform": "Naukri",
     "jobTitle": "Java Developer",
     "company": "ENH iSecure",
-    "reason": "Candidate's profile states willingness for a 1-year employment bond only; no information about a 3-year bond, so cannot answer definitively.",
+    "reason": "Candidate's preferences only mention willingness for a 1-year bond; no information about a 3-year bond, so cannot answer definitively.",
     "status": "pending",
-    "occurrences": 8,
+    "occurrences": 18,
     "createdAt": "2026-11-24T13:55:24.288Z",
-    "lastEncountered": "2026-12-01T04:05:16.916Z"
+    "lastEncountered": "2026-12-14T17:10:05.205Z"
   },
   {
     "id": "unfilled-1795499699014-l2kke",
@@ -538,13 +839,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Software Engineer (3-5 years), Symphony",
+    "jobTitle": "Software Engineer, Backend (3-5 years)",
     "company": "PhonePe",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 11,
+    "occurrences": 22,
     "createdAt": "2026-11-21T15:35:41.994Z",
-    "lastEncountered": "2026-11-21T15:36:14.113Z"
+    "lastEncountered": "2026-12-04T06:19:08.931Z"
   },
   {
     "id": "unfilled-1795275167380-lilkc",
@@ -643,13 +944,13 @@
       "I do not speak English."
     ],
     "platform": "LinkedIn",
-    "jobTitle": "Are these results helpful?",
+    "jobTitle": "IBM Operational Decision Manager (ODM) Developer",
     "company": "Endava",
-    "reason": "English proficiency level not stored in candidate knowledge base",
+    "reason": "English language proficiency level is not provided in the candidate knowledge base",
     "status": "pending",
-    "occurrences": 1,
+    "occurrences": 2,
     "createdAt": "2026-11-21T15:04:43.584Z",
-    "lastEncountered": "2026-11-21T15:04:43.584Z"
+    "lastEncountered": "2026-12-04T06:11:35.272Z"
   },
   {
     "id": "unfilled-1795154143218-a0c0i",
@@ -713,13 +1014,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Java Full Stack Developer (Angular) with System Design experience for Pune based Product company-Hybrid",
+    "jobTitle": "Are these results helpful?",
     "company": "Eurofins",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 20,
+    "occurrences": 50,
     "createdAt": "2026-11-20T04:17:47.190Z",
-    "lastEncountered": "2026-11-20T04:20:51.485Z"
+    "lastEncountered": "2026-12-14T16:43:03.388Z"
   },
   {
     "id": "unfilled-1795147892281-p490x",
@@ -765,9 +1066,9 @@
     "company": "Eurofins",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 61,
+    "occurrences": 91,
     "createdAt": "2026-11-19T03:44:46.275Z",
-    "lastEncountered": "2026-12-01T03:46:03.974Z"
+    "lastEncountered": "2026-12-14T16:43:03.434Z"
   },
   {
     "id": "unfilled-1795059886266-oguqg",
@@ -777,13 +1078,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Java Full Stack Developer (Angular) with System Design experience for Pune based Product company-Hybrid",
+    "jobTitle": "Are these results helpful?",
     "company": "Eurofins",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 40,
+    "occurrences": 60,
     "createdAt": "2026-11-19T03:44:46.266Z",
-    "lastEncountered": "2026-11-20T04:20:51.496Z"
+    "lastEncountered": "2026-12-14T16:43:03.423Z"
   },
   {
     "id": "unfilled-1795059886239-4ei7m",
@@ -793,13 +1094,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Java Full Stack Developer (Angular) with System Design experience for Pune based Product company-Hybrid",
+    "jobTitle": "Are these results helpful?",
     "company": "Eurofins",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 40,
+    "occurrences": 60,
     "createdAt": "2026-11-19T03:44:46.239Z",
-    "lastEncountered": "2026-11-20T04:20:51.487Z"
+    "lastEncountered": "2026-12-14T16:43:03.411Z"
   },
   {
     "id": "unfilled-1795059886200-v2m7b",
@@ -809,13 +1110,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Java Full Stack Developer (Angular) with System Design experience for Pune based Product company-Hybrid",
+    "jobTitle": "Are these results helpful?",
     "company": "Eurofins",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 50,
+    "occurrences": 80,
     "createdAt": "2026-11-19T03:44:46.200Z",
-    "lastEncountered": "2026-11-20T04:20:51.486Z"
+    "lastEncountered": "2026-12-14T16:43:03.399Z"
   },
   {
     "id": "unfilled-1795059886121-he13r",
@@ -825,13 +1126,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Senior Software Engineer",
+    "jobTitle": "Are these results helpful?",
     "company": "Eurofins",
     "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 20,
+    "occurrences": 50,
     "createdAt": "2026-11-19T03:44:46.121Z",
-    "lastEncountered": "2026-11-19T03:56:28.463Z"
+    "lastEncountered": "2026-12-14T16:43:03.376Z"
   },
   {
     "id": "unfilled-1795007865086-tboms",
@@ -989,13 +1290,13 @@
       "Select Your Preferred Work Location"
     ],
     "platform": "LinkedIn",
-    "jobTitle": "Backend Developer",
+    "jobTitle": "Selected, Backend Engineer Telecom Network Inventory & Microservices",
     "company": "Umanist NA",
-    "reason": "No provided option matches the location selection question",
+    "reason": "No available option matches the location question",
     "status": "pending",
-    "occurrences": 1,
+    "occurrences": 2,
     "createdAt": "2026-11-13T12:24:05.372Z",
-    "lastEncountered": "2026-11-13T12:24:05.372Z"
+    "lastEncountered": "2026-12-04T06:15:49.669Z"
   },
   {
     "id": "unfilled-1794469909685-62lgn",
@@ -1096,13 +1397,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Are these results helpful?",
-    "company": "VN3010 - Software Engineer",
-    "reason": "Photo URL or profile image link is not provided in the knowledge base.",
+    "jobTitle": "Mobile App Developer (Remote)",
+    "company": "Rightangled",
+    "reason": "Required field left blank",
     "status": "pending",
-    "occurrences": 3,
+    "occurrences": 22,
     "createdAt": "2026-11-06T02:58:56.398Z",
-    "lastEncountered": "2026-11-25T03:55:41.958Z"
+    "lastEncountered": "2026-12-07T04:29:06.154Z"
   },
   {
     "id": "unfilled-1793890999716-7qsum",
@@ -1205,13 +1506,13 @@
       "Select Your Preferred Work Location"
     ],
     "platform": "LinkedIn",
-    "jobTitle": "Java Developer",
-    "company": "Deservely Technologies",
-    "reason": "The provided option list containing only 'Select Your Preferred Work Location' does not present a valid or semantically matching choice for the prompt.",
+    "jobTitle": "Are these results helpful?",
+    "company": "Starcom Consultant",
+    "reason": "No available option matches the location question; only placeholder 'Select Your Preferred Work Location' is provided",
     "status": "pending",
-    "occurrences": 1,
+    "occurrences": 2,
     "createdAt": "2026-11-03T13:59:52.212Z",
-    "lastEncountered": "2026-11-03T13:59:52.212Z"
+    "lastEncountered": "2026-12-05T12:58:41.876Z"
   },
   {
     "id": "unfilled-1793519887953-1hjjy",
@@ -1297,13 +1598,13 @@
     "inputType": "text",
     "options": [],
     "platform": "LinkedIn",
-    "jobTitle": "Full Stack Engineer",
-    "company": "JioStar",
-    "reason": "Middle name not provided in candidate profile",
+    "jobTitle": "Are these results helpful?",
+    "company": "Postman",
+    "reason": "Middle name not provided in candidate knowledge base",
     "status": "pending",
-    "occurrences": 12,
+    "occurrences": 17,
     "createdAt": "2026-11-01T07:27:55.513Z",
-    "lastEncountered": "2026-11-30T04:03:23.134Z"
+    "lastEncountered": "2026-12-13T11:09:44.658Z"
   },
   {
     "id": "unfilled-1793517115954-gx14t",

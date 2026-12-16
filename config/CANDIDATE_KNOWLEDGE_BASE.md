@@ -1,7 +1,7 @@
 # CANDIDATE KNOWLEDGE BASE (SINGLE SOURCE OF TRUTH) - v2
 
 **Candidate:** Sai Krishna G | **Role:** Full Stack Developer (Angular, Java, Spring Boot, Microservices)  
-**Last Updated:** 30 November 2026
+**Last Updated:** 16 December 2026
 
 ---
 
@@ -52,34 +52,35 @@
 ---
 
 ## 3. Work History
-- **Current employer:** Tech Mahindra (client: GE Aerospace) | Full Stack Developer | Full-time permanent | Hyderabad
-- **Date of Joining:** 28/12/2023 | This is the first and only employer.
-- **Career gap:** No. Joined directly after graduation. Answer "No career gap".
+- **Current employer:** Intellect Design Arena | Full Stack Developer | Full-time permanent | Date of Joining: 15/12/2026 (Dec 2026 – Present)
+- **Previous employer:** Tech Mahindra (T&M, client: GE Aerospace) | Full Stack Developer | Full-time permanent | Hyderabad | 28/12/2023 to 14/12/2026 (**Last Working Day at Tech Mahindra / T&M:** 14/12/2026)
+- **Career gap:** No. Joined Tech Mahindra directly after graduation (28/12/2023 – 14/12/2026) and joined Intellect Design Arena immediately on 15/12/2026. Answer "No career gap".
 - **Experience:**
   - Integer fields: "3".
-  - Decimal fields: "2.10".
-  - If years and months are asked separately, compute from the joining date.
+  - Decimal fields: "3.0".
+  - If years and months are asked separately, compute from initial career start date (28/12/2023).
 - **Highlights:**
-  - Built enterprise features across 8+ internal applications, integrating Angular frontends with Spring Boot microservices.
+  - Currently working at Intellect Design Arena as a Full Stack Developer (Java, Spring Boot, Angular, SQL).
+  - Previously at Tech Mahindra (GE Aerospace client, Dec 2023 – Dec 2026): built enterprise features across 8+ internal applications, integrating Angular frontends with Spring Boot microservices.
   - Automated identity and role-based access management for 3,000+ users using Java/Spring Boot REST APIs and AWS Lambda, cutting provisioning time by 60%.
   - Built custom hierarchical date-tree filters, automated data-entry workflows and complex grid views in Angular.
-  - Received the "Pat on the Back" award from leadership for contributions to GE Aerospace programs.
+  - Received the "Pat on the Back" award from leadership at Tech Mahindra for contributions to GE Aerospace programs.
   - Has mentored junior developers in Angular.
-- **Ex-employee checks:** Infosys, TCS, Wipro, Cognizant, Accenture: all "No". Former employee ID: "NA". Relatives in major IT firms: "No".
+- **Ex-employee checks:** Infosys, TCS, Wipro, Cognizant, Accenture: all "No". **Tech Mahindra / GE Aerospace / Intellect Design Arena:** "Yes" (previous/current employer). Former employee ID: "NA". Relatives in major IT firms: "No".
 - **Reason for job change:** "Seeking career growth and bigger responsibilities, with greater ownership of design and delivery."
 
 ---
 
 ## 4. Compensation & Notice
-- Current CTC: 4.10 LPA (numeric: 4.1)
+- Current CTC: 8.50 LPA (numeric: 8.5)
 - Expected CTC: 10 LPA (numeric: 10; range fields: 10 to 11 LPA) | Minimum: 9 LPA
 - Monthly expectation: gross ₹83,000 (numeric: 83000)
 - "Is expected CTC negotiable?": Yes, negotiable and open to company standards.
 - Variable pay breakup, hike percentage and any other CTC detail not listed here: `needs_human: true`.
-- **Notice period:** 30 days (official) | Currently serving notice: Yes | **Last Working Day:** 14/12/2026
+- **Notice period:** 90 days (official, strictly 90 days / non-negotiable) | **Currently serving notice:** No | **Date of Joining current company (Intellect Design Arena):** 15/12/2026 | **Last Working Day at previous employer (Tech Mahindra / T&M):** 14/12/2026
 - Offers in hand: None
-- "Can you join in 15 days / immediately?": **Yes**, an earlier release can be negotiated. Official notice is 30 days. Use this wording for text fields.
-- Documents: experience letter and 3 to 6 months of payslips available; Form 16 available; UAN/PF active; relieving letter available on release.
+- "Can you join in 15 days / immediately?" or "Is notice period negotiable?": **No**, notice period at Intellect Design Arena is strictly 90 days (not negotiable; not currently serving notice). Use this wording for text fields.
+- Documents: experience/relieving details from Tech Mahindra (LWD 14/12/2026) and payslips available; Form 16 available; UAN/PF active.
 
 ---
 
@@ -169,12 +170,14 @@ When asked "Tell me about yourself", "Most challenging project", "Why this role 
 ## 10. Quick Direct Answers
 | Question | Answer |
 |---|---|
-| Total experience | 3 (integer) / 2.10 (decimal) |
-| Current CTC | 4.1 / 4.10 LPA |
+| Total experience | 3 (integer) / 3.0 (decimal) |
+| Current company | Intellect Design Arena (Joined 15/12/2026) |
+| Previous company | Tech Mahindra (T&M, GE Aerospace Client; LWD 14/12/2026) |
+| Current CTC | 8.5 / 8.50 LPA |
 | Expected CTC | 10 / 10 LPA (range 10 to 11) |
-| Notice period | 30 days |
-| Serving notice | Yes |
-| Last working day | 14/12/2026 |
+| Notice period | 90 days (strict, non-negotiable) |
+| Serving notice | No |
+| Last working day (Tech Mahindra / T&M) | 14/12/2026 |
 | Career gap | No |
 | Reason for change | Career growth and bigger responsibilities |
 | Relocation, passport, BGV, drug test | Yes |

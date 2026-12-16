@@ -1576,9 +1576,11 @@ class AutoApplyApp {
 
     document.getElementById('prof-primaryRole').value = c.primaryRole || '';
     document.getElementById('prof-totalExp').value = c.totalYearsExperience || 0;
+    if (document.getElementById('prof-currentCompany')) document.getElementById('prof-currentCompany').value = c.currentCompany || '';
+    if (document.getElementById('prof-dateOfJoining')) document.getElementById('prof-dateOfJoining').value = c.dateOfJoining || '';
     document.getElementById('prof-currentSalary').value = c.currentSalaryLPA || '';
     document.getElementById('prof-expectedSalary').value = c.expectedSalaryLPA || '';
-    document.getElementById('prof-noticePeriod').value = c.noticePeriodDays || 30;
+    document.getElementById('prof-noticePeriod').value = c.officialNoticePeriodDays ?? c.noticePeriodDays ?? 90;
     if (document.getElementById('prof-lastWorkingDay')) document.getElementById('prof-lastWorkingDay').value = c.lastWorkingDay || '';
     if (document.getElementById('prof-servingNotice')) document.getElementById('prof-servingNotice').checked = !!c.currentlyServingNotice;
     document.getElementById('prof-relocate').checked = !!c.willingToRelocate;
@@ -1660,9 +1662,19 @@ class AutoApplyApp {
         ...curC,
         primaryRole: document.getElementById('prof-primaryRole').value.trim(),
         totalYearsExperience: parseInt(document.getElementById('prof-totalExp').value, 10) || 0,
+        currentCompany: document.getElementById('prof-currentCompany')?.value.trim() || curC.currentCompany || '',
+        dateOfJoining: document.getElementById('prof-dateOfJoining')?.value.trim() || curC.dateOfJoining || '',
         currentSalaryLPA: document.getElementById('prof-currentSalary').value.trim(),
         expectedSalaryLPA: document.getElementById('prof-expectedSalary').value.trim(),
-        noticePeriodDays: parseInt(document.getElementById('prof-noticePeriod').value, 10) || 30,
+        ...(() => {
+          const rawNp = parseInt(document.getElementById('prof-noticePeriod').value, 10);
+          const np = Number.isFinite(rawNp) && rawNp >= 0 ? rawNp : (curC.officialNoticePeriodDays ?? curC.noticePeriodDays ?? 90);
+          return {
+            officialNoticePeriodDays: np,
+            negotiableNoticePeriodDays: np,
+            noticePeriodDays: np
+          };
+        })(),
         lastWorkingDay: document.getElementById('prof-lastWorkingDay')?.value.trim() || curC.lastWorkingDay || '',
         currentlyServingNotice: document.getElementById('prof-servingNotice')
           ? document.getElementById('prof-servingNotice').checked
@@ -2538,7 +2550,7 @@ class AutoApplyApp {
               type="${isNumber ? 'number' : 'text'}" 
               id="input-unfilled-ans-${item.id}" 
               class="form-input" 
-              placeholder="${isNumber ? 'Enter numeric value (e.g. 3, 30, 4.10)' : 'Enter your verified answer (e.g. Hyderabad, 30 days, Yes)...'}"
+              placeholder="${isNumber ? 'Enter numeric value (e.g. 3, 90, 8.50)' : 'Enter your verified answer (e.g. Hyderabad, 90 days, Yes)...'}"
               value="${this.escapeHTML(item.currentVal || '')}"
             >
             <button class="btn btn-primary" onclick="window.autoApplyApp.resolveUnfilled('${item.id}', '${this.escapeHTML(item.question)}', '${item.inputType || 'text'}')">

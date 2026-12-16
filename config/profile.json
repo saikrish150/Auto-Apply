@@ -41,25 +41,29 @@
     ],
     "totalYearsExperience": 3,
     "experienceInteger": 3,
-    "experienceDecimal": "2.10",
-    "dateOfJoining": "28/12/2023",
+    "experienceDecimal": "3.0",
+    "dateOfJoining": "15/12/2026",
     "lastWorkingDay": "14/12/2026",
+    "previousCompany": "Tech Mahindra",
+    "previousClient": "GE Aerospace",
+    "previousDateOfJoining": "28/12/2023",
+    "previousLastWorkingDay": "14/12/2026",
     "careerGap": "No",
     "reasonForChange": "Seeking career growth and bigger responsibilities, with greater ownership of design and delivery.",
-    "currentCompany": "Tech Mahindra",
-    "currentClient": "GE Aerospace",
+    "currentCompany": "Intellect Design Arena",
+    "currentClient": "",
     "currentDesignation": "Full Stack Developer",
-    "currentSalaryLPA": 4.1,
-    "currentSalaryFormatted": "4.10 LPA",
+    "currentSalaryLPA": 8.5,
+    "currentSalaryFormatted": "8.50 LPA",
     "expectedSalaryLPA": 10,
     "expectedSalaryFormatted": "10.00 LPA",
     "minimumSalaryLPA": 9,
     "monthlyInHandExpectation": 83000,
-    "officialNoticePeriodDays": 30,
-    "negotiableNoticePeriodDays": 30,
-    "noticePeriodDays": 30,
-    "currentlyServingNotice": true,
-    "noticePeriodDescription": "30 days official (30 days negotiable)",
+    "officialNoticePeriodDays": 90,
+    "negotiableNoticePeriodDays": 90,
+    "noticePeriodDays": 90,
+    "currentlyServingNotice": false,
+    "noticePeriodDescription": "90 days official (strict, non-negotiable)",
     "willingToRelocate": true,
     "fiveDaysInOffice": true,
     "saturdayWorking": false,
@@ -267,8 +271,17 @@
   "experience": [
     {
       "title": "Full Stack Developer",
+      "company": "Intellect Design Arena",
+      "duration": "Dec 2026 – Present",
+      "startDate": "15/12/2026",
+      "highlights": "Full Stack Developer building enterprise web applications and scalable backend services using Java, Spring Boot, Angular, and SQL."
+    },
+    {
+      "title": "Full Stack Developer",
       "company": "Tech Mahindra (GE Aerospace Client)",
-      "duration": "Dec 2023 – Present",
+      "duration": "Dec 2023 – Dec 2026",
+      "startDate": "28/12/2023",
+      "endDate": "14/12/2026",
       "highlights": "Delivered features across 8+ enterprise applications integrating Angular frontends with Spring Boot backend services using daily AI-assisted engineering and vibe coding (Google Antigravity, GitHub Copilot, ChatGPT, Claude). Automated access management for 3,000+ users via Java/Spring Boot REST APIs and AWS Lambda. Built hierarchical date-tree filters and automated data-entry workflows."
     }
   ],
@@ -391,9 +404,9 @@
     {
       "pattern": "official",
       "answerType": "fixed",
-      "defaultAnswer": "30",
-      "notes": "Learned from screening Q: \"What is your official NP?\"",
-      "updatedAt": "2026-10-31T06:55:21.426Z"
+      "defaultAnswer": "90",
+      "notes": "Learned from screening Q: \"What is your official NP?\" (Updated to 90 days at Intellect Design Arena)",
+      "updatedAt": "2026-12-16T14:30:00.000Z"
     },
     {
       "pattern": "available.*interview.*virtual",
@@ -433,9 +446,9 @@
     {
       "pattern": "joining.*date.*current.*organization",
       "answerType": "fixed",
-      "defaultAnswer": "28/12/2023",
-      "notes": "Learned from screening Q: \"Joining Date (Current Organization)\"",
-      "updatedAt": "2026-10-27T11:00:32.640Z"
+      "defaultAnswer": "15/12/2026",
+      "notes": "Joined Intellect Design Arena on 15/12/2026 (LWD at Tech Mahindra / T&M was 14/12/2026)",
+      "updatedAt": "2026-12-16T14:30:00.000Z"
     },
     {
       "pattern": "consent.*foundit.*creating.*profile",
@@ -454,9 +467,9 @@
     {
       "pattern": "available.*join.*days",
       "answerType": "fixed",
-      "defaultAnswer": "30",
-      "notes": "Learned from screening Q: \"Available to join is Days\"",
-      "updatedAt": "2026-10-27T11:00:08.484Z"
+      "defaultAnswer": "90",
+      "notes": "Updated notice period to 90 days",
+      "updatedAt": "2026-12-16T14:30:00.000Z"
     },
     {
       "pattern": "how.*did.*hear.*about",
@@ -482,16 +495,16 @@
     {
       "pattern": "cctc",
       "answerType": "fixed",
-      "defaultAnswer": "4.10",
-      "notes": "Learned from screening Q: \"What is your CCTC?\"",
-      "updatedAt": "2026-10-27T08:47:31.042Z"
+      "defaultAnswer": "8.50",
+      "notes": "Updated current CTC to 8.50 LPA at Intellect Design Arena",
+      "updatedAt": "2026-12-16T15:10:00.000Z"
     },
     {
       "pattern": "mention.*days.*0-15",
       "answerType": "fixed",
-      "defaultAnswer": "30",
-      "notes": "Learned from screening Q: \"What is your NP? Mention in days 0-15?\"",
-      "updatedAt": "2026-10-27T08:47:25.281Z"
+      "defaultAnswer": "90",
+      "notes": "Updated notice period to 90 days",
+      "updatedAt": "2026-12-16T14:30:00.000Z"
     },
     {
       "pattern": "interview.*(?:in person|face to face|f2f|in-office|office|onsite)|available for interview|in-person interview|face-to-face",
@@ -509,13 +522,13 @@
       "pattern": "currently employed|are you currently working",
       "answerType": "fixed",
       "defaultAnswer": "Yes",
-      "notes": "Currently working at Tech Mahindra"
+      "notes": "Currently working at Intellect Design Arena (joined 15/12/2026)"
     },
     {
       "pattern": "serving notice period|currently serving",
       "answerType": "fixed",
       "defaultAnswer": "No",
-      "notes": "Not currently serving, ready to serve 30 days notice"
+      "notes": "Not currently serving notice period (90 days notice at Intellect Design Arena)"
     },
     {
       "pattern": "all documents|relieving letter|payslips|form 16",
@@ -537,8 +550,8 @@
     {
       "pattern": "current.*(?:ctc|salary|package|compensation)",
       "answerType": "fixed",
-      "defaultAnswer": "4.10",
-      "notes": "Candidate current compensation is 4.10 LPA"
+      "defaultAnswer": "8.50",
+      "notes": "Candidate current compensation is 8.50 LPA"
     },
     {
       "pattern": "expected.*(?:ctc|salary|package|compensation)",
@@ -549,8 +562,8 @@
     {
       "pattern": "notice\\s*period|how\\s*soon.*join|days\\s*to\\s*join|joining\\s*time",
       "answerType": "fixed",
-      "defaultAnswer": "30",
-      "notes": "Candidate notice period is 30 days"
+      "defaultAnswer": "90",
+      "notes": "Candidate notice period is 90 days"
     },
     {
       "pattern": "current.*residence.*address",
@@ -631,7 +644,7 @@
     {
       "pattern": "current company|current employer|present employer",
       "answerType": "fixed",
-      "defaultAnswer": "Tech Mahindra"
+      "defaultAnswer": "Intellect Design Arena"
     },
     {
       "pattern": "current designation|current job title|current role",
@@ -648,12 +661,12 @@
     {
       "pattern": "notice period|how soon can you join|days to join",
       "answerType": "fixed",
-      "defaultAnswer": "30 days (Negotiable)"
+      "defaultAnswer": "90 days"
     },
     {
       "pattern": "current.*ctc|current.*salary|current.*annual",
       "answerType": "fixed",
-      "defaultAnswer": "4.10 LPA"
+      "defaultAnswer": "8.50 LPA"
     },
     {
       "pattern": "expected.*ctc|expected.*salary|salary expectation",
@@ -731,10 +744,10 @@
       "defaultAnswer": "Bachelor's Degree (B.Tech - 8.9 CGPA)"
     }
   ],
-  "customCoverLetterIntro": "I am a Full Stack Developer with nearly 3 years of experience building enterprise web applications with Angular, Java, and Spring Boot at Tech Mahindra (GE Aerospace Client). I am passionate about scalable microservices, clean UI architecture, and high-impact software engineering.",
+  "customCoverLetterIntro": "I am a Full Stack Developer with 3 years of experience building enterprise web applications with Angular, Java, and Spring Boot—currently at Intellect Design Arena and previously at Tech Mahindra (GE Aerospace Client). I am passionate about scalable microservices, clean UI architecture, and high-impact software engineering.",
   "canonicalVersion": "2.0.0",
   "profileVersion": 1,
-  "lastUpdated": "2026-10-28T16:56:01.037Z",
+  "lastUpdated": "2026-12-16T14:30:00.000Z",
   "verifiedSkillsMap": {
     "java": {
       "name": "Java",
@@ -910,13 +923,6 @@
     "noticePeriodVerified": true,
     "ctcVerified": true,
     "legalAuthVerified": true,
-    "conflicts": [
-      {
-        "field": "noticePeriodDays",
-        "foundValue": 30,
-        "verifiedValue": 90,
-        "message": "Notice period in settings (30 days) differs from official 90 days. Marked as 90 days official, 45 days negotiable."
-      }
-    ]
+    "conflicts": []
   }
 }

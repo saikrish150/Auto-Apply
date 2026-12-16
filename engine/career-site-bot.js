@@ -609,6 +609,12 @@ class CareerSiteBot {
       const personal = canonicalProfile.personal || {};
       const career = canonicalProfile.career || {};
       const education = canonicalProfile.education || {};
+      const noticeDays = parseInt(career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
+      const noticeMonths = Math.max(1, Math.round(noticeDays / 30));
+      const isServingNotice = career.currentlyServingNotice === true;
+      const curCompany = career.currentCompany || 'Intellect Design Arena';
+      const prevCompany = career.previousCompany || 'Tech Mahindra';
+      const prevClient = career.previousClient || 'GE Aerospace';
 
       // Prepare comprehensive candidate profile payload
       const candidateData = {
@@ -627,16 +633,17 @@ class CareerSiteBot {
         linkedinUrl: personal.linkedInUrl || 'https://www.linkedin.com/in/saikrishnag150',
         githubUrl: personal.githubUrl || 'https://github.com/saikrish150',
         portfolioUrl: personal.portfolioUrl || 'https://gsaikrishna-portfolio.netlify.app/',
-        currentCompany: career.currentCompany || 'Tech Mahindra',
+        currentCompany: curCompany,
         currentTitle: career.currentDesignation || 'Full Stack Developer',
         totalExp: String(career.totalYearsExperience || 3),
         totalExpInt: 3,
-        noticePeriod: String(career.officialNoticePeriodDays || 30),
-        noticePeriodText: '30 days (Currently serving notice period)',
-        cctc: String(career.currentSalaryLPA || 4.1),
-        cctcAnnual: '410000',
-        ectc: String(career.expectedSalaryLPA || 10.0),
-        ectcAnnual: '1000000',
+        noticePeriod: String(noticeDays),
+        noticePeriodMonths: `${noticeMonths} Month${noticeMonths === 1 ? '' : 's'}`,
+        noticePeriodText: `${noticeDays} days${isServingNotice ? ' (Currently serving notice period)' : ' (Official)'}`,
+        cctc: String(parseFloat(career.currentSalaryLPA) || 8.5),
+        cctcAnnual: String(Math.round((parseFloat(career.currentSalaryLPA) || 8.5) * 100000)),
+        ectc: String(parseFloat(career.expectedSalaryLPA) || 10.0),
+        ectcAnnual: String(Math.round((parseFloat(career.expectedSalaryLPA) || 10.0) * 100000)),
         degree: education.degree || 'B.Tech in Electronics and Communication Engineering',
         degreeShort: 'B.Tech',
         college: education.institution || 'SRM Institute of Science and Technology',
@@ -647,7 +654,8 @@ class CareerSiteBot {
         needsSponsorship: 'No',
         willingToRelocate: 'Yes',
         skills: 'Angular, TypeScript, Java, Spring Boot, Microservices, RESTful APIs, PostgreSQL, AWS Lambda, Docker',
-        coverLetter: `Passionate Full Stack Developer with 3 years of hands-on experience building enterprise web applications using Angular, TypeScript, Java, Spring Boot, and PostgreSQL at Tech Mahindra (GE Aerospace client). Currently serving a 30-day notice period and available for immediate transition.`
+        coverLetter: canonicalProfile.customCoverLetterIntro ||
+          `Passionate Full Stack Developer with ${career.totalYearsExperience || 3} years of hands-on experience building enterprise web applications using Angular, TypeScript, Java, Spring Boot, and PostgreSQL—currently at ${curCompany} and previously at ${prevCompany} (${prevClient} client). Official notice period is ${noticeDays} days.`
       };
 
       // Step 3: Universal DOM Autofill (Text inputs, Textareas, Select Dropdowns, Radios, and Checkboxes)
@@ -702,11 +710,13 @@ class CareerSiteBot {
             }
           }
 
-          // 3. Fallback for notice period (e.g. 30 -> 1 month / immediate / serving notice)
-          if (bestIdx === -1 && (targetClean.includes('30') || targetClean.includes('notice'))) {
+          // 3. Fallback for notice period (e.g. 90 -> 3 months / 90 days)
+          if (bestIdx === -1 && /^\d+$/.test(targetClean)) {
+            const npDays = parseInt(targetClean, 10);
+            const approxMonths = Math.max(1, Math.round(npDays / 30));
             for (let i = 0; i < selectEl.options.length; i++) {
               const t = clean(selectEl.options[i].text);
-              if (t.includes('30') || t.includes('1 month') || t.includes('serving') || t.includes('immediate')) {
+              if (t.includes(targetClean) || t.includes(`${approxMonths} month`)) {
                 bestIdx = i;
                 break;
               }
@@ -938,7 +948,7 @@ class CareerSiteBot {
           }
           // 14. Notice Period
           else if (/\b(notice\s*period|days\s*to\s*join|joining\s*time|np)\b/.test(context)) {
-            const val = context.includes('month') ? '1 Month' : cand.noticePeriod;
+            const val = context.includes('month') ? (cand.noticePeriodMonths || '3 Months') : cand.noticePeriod;
             if (setInputValue(el, val)) filled.push({ field: 'Notice Period', val });
           }
           // 15. Current CTC / Salary

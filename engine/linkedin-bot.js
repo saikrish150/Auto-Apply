@@ -2060,18 +2060,19 @@ class LinkedInBot {
 
           if (isNoticePeriod) {
             const d = String(finalVal).match(/\d+/);
-            finalVal = d ? d[0] : String(this.ai?.profile?.career?.noticePeriodDays || 30);
+            finalVal = d ? d[0] : String(this.ai?.profile?.career?.officialNoticePeriodDays || this.ai?.profile?.career?.noticePeriodDays || 90);
           } else if (isLastWorkingDay) {
             finalVal = ScreeningClassifier.formatDateForInput(this.ai?.profile?.career?.lastWorkingDay || '14/12/2026', fieldInfo.type);
           } else if (isStartDate) {
+            const career = this.ai?.profile?.career || {};
+            const npDays = parseInt(career.negotiableNoticePeriodDays || career.officialNoticePeriodDays || career.noticePeriodDays || 90, 10);
+            const isServing = career.currentlyServingNotice === true;
             if (/date|dd|mm|yyyy/i.test(fieldInfo.placeholder + ' ' + fieldInfo.helperText) || fieldInfo.type === 'date') {
-              const d = new Date(Date.now() + 30 * 86400000);
-              finalVal = d.toISOString().split('T')[0];
-            } else if (fieldInfo.type === 'date') {
-              const d = new Date(Date.now() + 30 * 86400000);
+              const offsetDays = isServing ? Math.min(npDays, 15) : npDays;
+              const d = new Date(Date.now() + offsetDays * 86400000);
               finalVal = d.toISOString().split('T')[0];
             } else {
-              finalVal = finalVal || 'Immediately';
+              finalVal = finalVal || ((isServing || npDays <= 15) ? 'Immediately' : `${npDays} days`);
             }
           } else if (isCompensation) {
             const isINR = /in\s*inr|in\s*rupees|rupees|annual.*compensation|\bexample\s*:\s*\d{5,}/i.test(fullQ);
@@ -2082,12 +2083,12 @@ class LinkedInBot {
               if (num && parseInt(num[0], 10) >= 10000) {
                 finalVal = num[0];
               } else {
-                const lpaVal = parseFloat(finalVal) || (isExpected ? 10.0 : 4.1);
+                const lpaVal = parseFloat(finalVal) || (isExpected ? 10.0 : 8.5);
                 finalVal = String(Math.round(lpaVal * 100000));
               }
             } else if (isLPA || isNumeric) {
               const num = String(finalVal).match(/\d+(?:\.\d+)?/);
-              finalVal = num ? num[0] : (isExpected ? '10' : '4.1');
+              finalVal = num ? num[0] : (isExpected ? '10' : '8.5');
             }
           } else if (isNumeric) {
             // STRICT NUMERIC GUARD: NEVER allow Yes or No in numeric fields!
